@@ -1,0 +1,58 @@
+<?php
+
+/** Rules used by the application; anything missing falls back to English. */
+return [
+    'array' => 'يجب أن يكون :attribute قائمة.',
+    'boolean' => 'يجب أن تكون قيمة :attribute نعم أو لا.',
+    'confirmed' => 'تأكيد :attribute غير مطابق.',
+    'current_password' => 'كلمة المرور غير صحيحة.',
+    'date' => 'يجب أن يكون :attribute تاريخاً صحيحاً.',
+    'dimensions' => 'أبعاد :attribute غير مناسبة.',
+    'email' => 'يجب أن يكون :attribute بريداً إلكترونياً صحيحاً.',
+    'exists' => 'القيمة المختارة في :attribute غير صالحة.',
+    'file' => 'يجب أن يكون :attribute ملفاً.',
+    'image' => 'يجب أن يكون :attribute صورة.',
+    'in' => 'القيمة المختارة في :attribute غير صالحة.',
+    'lowercase' => 'يجب أن يكون :attribute بحروف صغيرة.',
+    'max' => [
+        'array' => 'يجب ألا يزيد :attribute عن :max عنصر.',
+        'file' => 'يجب ألا يزيد حجم :attribute عن :max كيلوبايت.',
+        'numeric' => 'يجب ألا تزيد قيمة :attribute عن :max.',
+        'string' => 'يجب ألا يزيد :attribute عن :max حرفاً.',
+    ],
+    'mimes' => 'يجب أن يكون :attribute من نوع: :values.',
+    'min' => [
+        'array' => 'يجب أن يحتوي :attribute على :min عنصر على الأقل.',
+        'file' => 'يجب ألا يقل حجم :attribute عن :min كيلوبايت.',
+        'numeric' => 'يجب ألا تقل قيمة :attribute عن :min.',
+        'string' => 'يجب ألا يقل :attribute عن :min أحرف.',
+    ],
+    'numeric' => 'يجب أن يكون :attribute رقماً.',
+    'password' => [
+        'letters' => 'يجب أن تحتوي :attribute على حرف واحد على الأقل.',
+        'mixed' => 'يجب أن تحتوي :attribute على حرف كبير وحرف صغير.',
+        'numbers' => 'يجب أن تحتوي :attribute على رقم واحد على الأقل.',
+        'symbols' => 'يجب أن تحتوي :attribute على رمز واحد على الأقل.',
+        'uncompromised' => ':attribute ظهرت في تسريب بيانات. اختر غيرها.',
+    ],
+    'present' => 'حقل :attribute مطلوب.',
+    'required' => 'حقل :attribute مطلوب.',
+    'string' => 'يجب أن يكون :attribute نصاً.',
+    'unique' => ':attribute مستخدم من قبل.',
+    'uploaded' => 'تعذر رفع :attribute.',
+    'url' => 'يجب أن يكون :attribute رابطاً صحيحاً.',
+
+    'attributes' => [
+        'name' => 'الاسم',
+        'email' => 'البريد الإلكتروني',
+        'password' => 'كلمة المرور',
+        'current_password' => 'كلمة المرور الحالية',
+        'roles' => 'الأدوار',
+        'permissions' => 'الصلاحيات',
+        'logo' => 'الشعار',
+        'company_name_en' => 'اسم الشركة بالإنجليزية',
+        'company_name_ar' => 'اسم الشركة بالعربية',
+        'phone' => 'الهاتف',
+        'default_currency' => 'العملة الافتراضية',
+    ],
+];

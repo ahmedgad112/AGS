@@ -76,8 +76,13 @@ export function initializeTheme(): void {
     }
 
     // Initialize theme from saved preference or default to system...
-    const savedAppearance = getStoredAppearance();
-    updateTheme(savedAppearance || 'system');
+    // The server's value (the account's preference, or the cookie) wins.
+    const served = document.documentElement.dataset.theme as
+        | Appearance
+        | undefined;
+    const savedAppearance = served || getStoredAppearance() || 'system';
+    localStorage.setItem('appearance', savedAppearance);
+    updateTheme(savedAppearance);
 
     // Set up system theme change listener...
     mediaQuery()?.addEventListener('change', handleSystemThemeChange);

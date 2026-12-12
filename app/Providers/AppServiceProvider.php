@@ -2,11 +2,17 @@
 
 namespace App\Providers;
 
+use App\Http\Middleware\SetLocale;
+use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use Inertia\ExceptionResponse;
+use Inertia\Inertia;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -24,6 +30,28 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+        $this->configureErrorPages();
+
+        Gate::before(fn (User $user): ?bool => $user->isSuperAdmin() ? true : null);
+    }
+
+    /** Show translated error pages in place of the framework's defaults. */
+    protected function configureErrorPages(): void
+    {
+        Inertia::handleExceptionsUsing(function (ExceptionResponse $response) {
+            $status = $response->statusCode();
+            $hidden = in_array($status, [500, 503], true) && ! config('app.debug');
+
+            if ($hidden || in_array($status, [403, 404], true)) {
+                // An unknown address never reaches the web middleware, so apply the visitor's choices here.
+                SetLocale::apply($response->request);
+                View::share('appearance', $response->request->cookie('appearance') ?? 'system');
+
+                return $response->render('ErrorPage', ['status' => $status])->withSharedData();
+            }
+
+            return null;
+        });
     }
 
     /**

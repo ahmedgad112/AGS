@@ -11,8 +11,8 @@ import { email } from '@/routes/password';
 
 defineOptions({
     layout: {
-        title: 'Forgot password',
-        description: 'Enter your email to receive a password reset link',
+        title: 'auth.forgot_title',
+        description: 'auth.forgot_description',
     },
 });
 
@@ -22,7 +22,7 @@ defineProps<{
 </script>
 
 <template>
-    <Head title="Forgot password" />
+    <Head :title="$t('auth.forgot_title')" />
 
     <div
         v-if="status"
@@ -34,7 +34,7 @@ defineProps<{
     <div class="space-y-6">
         <Form v-bind="email.form()" v-slot="{ errors, processing }">
             <div class="grid gap-2">
-                <Label for="email">Email address</Label>
+                <Label for="email">{{ $t('auth.email') }}</Label>
                 <Input
                     id="email"
                     type="email"
@@ -53,14 +53,14 @@ defineProps<{
                     data-test="email-password-reset-link-button"
                 >
                     <Spinner v-if="processing" />
-                    Email password reset link
+                    {{ $t('auth.send_reset_link') }}
                 </Button>
             </div>
         </Form>
 
         <div class="space-x-1 text-center text-sm text-muted-foreground">
-            <span>Or, return to</span>
-            <TextLink :href="login()">log in</TextLink>
+            <span>{{ $t('auth.return_to') }}</span>
+            <TextLink :href="login()">{{ $t('auth.log_in_link') }}</TextLink>
         </div>
     </div>
 </template>

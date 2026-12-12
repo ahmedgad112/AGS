@@ -2,6 +2,8 @@
 
 namespace App\Http\Middleware;
 
+use App\Enums\Permission;
+use App\Services\SettingsService;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -38,8 +40,14 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'name' => config('app.name'),
+            'locale' => app()->getLocale(),
+            'direction' => app()->getLocale() === 'ar' ? 'rtl' : 'ltr',
+            'company' => fn (): array => app(SettingsService::class)->branding(),
             'auth' => [
                 'user' => $request->user(),
+                'permissions' => fn (): array => $request->user()
+                    ? array_values(array_filter(Permission::values(), fn (string $permission): bool => $request->user()->can($permission)))
+                    : [],
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];

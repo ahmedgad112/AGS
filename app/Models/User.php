@@ -2,8 +2,12 @@
 
 namespace App\Models;
 
+use App\Enums\Permission;
+use App\Enums\RoleName;
+use App\Models\Concerns\Auditable;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -13,6 +17,7 @@ use Illuminate\Support\Carbon;
 use Laravel\Fortify\Contracts\PasskeyUser;
 use Laravel\Fortify\PasskeyAuthenticatable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
+use Spatie\Permission\Traits\HasRoles;
 
 /**
  * @property int $id
@@ -26,13 +31,19 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property string|null $remember_token
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property bool $is_active
+ * @property string|null $locale
+ * @property string|null $theme
  */
 #[Fillable(['name', 'email', 'password'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
-class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
+class User extends Authenticatable implements HasLocalePreference, MustVerifyEmail, PasskeyUser
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable;
+    use Auditable, HasFactory, HasRoles, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable;
+
+    /** @var array<string, mixed> */
+    protected $attributes = ['is_active' => true];
 
     /**
      * Get the attributes that should be cast.
@@ -45,6 +56,54 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'two_factor_confirmed_at' => 'datetime',
+            'is_active' => 'boolean',
         ];
+    }
+
+    public function preferredLocale(): ?string
+    {
+        return $this->locale;
+    }
+
+    public function isStaff(): bool
+    {
+        return $this->can(Permission::AdminAccess->value);
+    }
+
+    public function isSuperAdmin(): bool
+    {
+        return $this->hasRole(RoleName::SuperAdmin->value);
+    }
+
+    /**
+     * Whether this account holds everything the other one does, and may therefore manage it.
+     */
+    public function covers(User $other): bool
+    {
+        if ($this->isSuperAdmin()) {
+            return true;
+        }
+
+        return ! $other->isSuperAdmin()
+            && $this->holdsAll($other->getAllPermissions()->pluck('name')->all());
+    }
+
+    /** @param  array<int, string>  $permissions */
+    public function holdsAll(array $permissions): bool
+    {
+        foreach ($permissions as $permission) {
+            if (! $this->can($permission)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    public function isLastActiveSuperAdmin(): bool
+    {
+        return $this->is_active
+            && $this->isSuperAdmin()
+            && User::role(RoleName::SuperAdmin->value)->where('is_active', true)->count() === 1;
     }
 }

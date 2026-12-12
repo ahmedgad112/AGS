@@ -46,6 +46,11 @@ class UserFactory extends Factory
         ]);
     }
 
+    public function inactive(): static
+    {
+        return $this->state(fn (array $attributes) => ['is_active' => false]);
+    }
+
     /**
      * Indicate that the model has two-factor authentication configured.
      */

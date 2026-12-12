@@ -10,10 +10,10 @@ the database; no static mock pages.
 
 ## Approaches
 
-| Approach | Trade-off |
-| --- | --- |
+| Approach                                             | Trade-off                                                                            |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------ |
 | One Laravel monolith with Inertia + Vue (**chosen**) | Matches the requested stack and the existing starter kit; screens are built by hand. |
-| Filament admin panel plus a Vue website | Faster CRUD screens, but breaks the Vue 3 + Inertia requirement. |
+| Filament admin panel plus a Vue website              | Faster CRUD screens, but breaks the Vue 3 + Inertia requirement.                     |
 
 ## Roadmap (each stage ships working and tested)
 

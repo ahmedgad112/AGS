@@ -1,8 +1,15 @@
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
-import { BookOpen, FolderGit2, LayoutGrid } from '@lucide/vue';
+import { Link, usePage } from '@inertiajs/vue3';
+import {
+    LayoutGrid,
+    ScrollText,
+    Settings2,
+    ShieldCheck,
+    Users,
+} from '@lucide/vue';
+import { computed } from 'vue';
+import { useI18n } from 'vue-i18n';
 import AppLogo from '@/components/AppLogo.vue';
-import NavFooter from '@/components/NavFooter.vue';
 import NavMain from '@/components/NavMain.vue';
 import NavUser from '@/components/NavUser.vue';
 import {
@@ -14,33 +21,65 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
+import { useCan } from '@/composables/useCan';
 import { dashboard } from '@/routes';
+import { dashboard as adminDashboard } from '@/routes/admin';
+import { index as auditLogs } from '@/routes/admin/audit-logs';
+import { index as roles } from '@/routes/admin/roles';
+import { edit as companySettings } from '@/routes/admin/settings';
+import { index as users } from '@/routes/admin/users';
 import type { NavItem } from '@/types';
 
-const mainNavItems: NavItem[] = [
-    {
-        title: 'Dashboard',
-        href: dashboard(),
-        icon: LayoutGrid,
-    },
-];
+const { t, locale } = useI18n();
+const can = useCan();
+const page = usePage();
 
-const footerNavItems: NavItem[] = [
-    {
-        title: 'Repository',
-        href: 'https://github.com/laravel/vue-starter-kit',
-        icon: FolderGit2,
-    },
-    {
-        title: 'Documentation',
-        href: 'https://laravel.com/docs/starter-kits#vue',
-        icon: BookOpen,
-    },
-];
+const items = computed<NavItem[]>(() => {
+    const isStaff = page.props.auth.permissions.includes('admin.access');
+
+    return [
+        {
+            title: t('nav.dashboard'),
+            href: isStaff ? adminDashboard() : dashboard(),
+            icon: LayoutGrid,
+            permission: null,
+        },
+        {
+            title: t('nav.users'),
+            href: users(),
+            icon: Users,
+            permission: 'users.view',
+        },
+        {
+            title: t('nav.roles'),
+            href: roles(),
+            icon: ShieldCheck,
+            permission: 'roles.view',
+        },
+        {
+            title: t('nav.company_settings'),
+            href: companySettings(),
+            icon: Settings2,
+            permission: 'settings.view',
+        },
+        {
+            title: t('nav.audit_log'),
+            href: auditLogs(),
+            icon: ScrollText,
+            permission: 'audit.view',
+        },
+    ].filter(
+        (item) => item.permission === null || (isStaff && can(item.permission)),
+    );
+});
 </script>
 
 <template>
-    <Sidebar collapsible="icon" variant="inset">
+    <Sidebar
+        collapsible="icon"
+        variant="inset"
+        :side="locale === 'ar' ? 'right' : 'left'"
+    >
         <SidebarHeader>
             <SidebarMenu>
                 <SidebarMenuItem>
@@ -54,11 +93,10 @@ const footerNavItems: NavItem[] = [
         </SidebarHeader>
 
         <SidebarContent>
-            <NavMain :items="mainNavItems" />
+            <NavMain :items="items" />
         </SidebarContent>
 
         <SidebarFooter>
-            <NavFooter :items="footerNavItems" />
             <NavUser />
         </SidebarFooter>
     </Sidebar>
