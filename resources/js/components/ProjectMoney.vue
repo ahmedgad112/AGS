@@ -2,13 +2,14 @@
 import { Link } from '@inertiajs/vue3';
 import { Plus } from '@lucide/vue';
 import InvoiceStatusBadge from '@/components/InvoiceStatusBadge.vue';
+import EditPaymentButton from '@/components/EditPaymentButton.vue';
 import MoneyForm from '@/components/MoneyForm.vue';
 import ReasonButton from '@/components/ReasonButton.vue';
 import { Button } from '@/components/ui/button';
 import { useCan } from '@/composables/useCan';
 import { useFormat } from '@/composables/useFormat';
 import { create, show } from '@/routes/admin/invoices';
-import { store, voidMethod } from '@/routes/admin/projects/payouts';
+import { store, update, voidMethod } from '@/routes/admin/projects/payouts';
 
 export type Money = {
     invoices: {
@@ -21,6 +22,8 @@ export type Money = {
         status: string;
     }[];
     share: { total: string; paid: string; remaining: string } | null;
+    unbilled: string;
+    today: string;
     payouts: {
         id: number;
         amount: string;
@@ -112,17 +115,36 @@ const amount = (value: string, currency = props.currency) =>
                             · {{ payout.note }}
                         </template>
                     </span>
-                    <ReasonButton
+                    <span
                         v-if="can('invoices.manage') && !payout.voided"
-                        :url="
-                            voidMethod.url({
-                                project: projectId,
-                                payout: payout.id,
-                            })
-                        "
-                        :label="$t('invoices.void')"
-                        :title="$t('invoices.void_title')"
-                    />
+                        class="flex gap-2"
+                    >
+                        <EditPaymentButton
+                            :url="
+                                update.url({
+                                    project: projectId,
+                                    payout: payout.id,
+                                })
+                            "
+                            :payment="payout"
+                            :max="
+                                String(
+                                    Number(money.share.remaining) +
+                                        Number(payout.amount),
+                                )
+                            "
+                        />
+                        <ReasonButton
+                            :url="
+                                voidMethod.url({
+                                    project: projectId,
+                                    payout: payout.id,
+                                })
+                            "
+                            :label="$t('invoices.void')"
+                            :title="$t('invoices.void_title')"
+                        />
+                    </span>
                 </li>
             </ul>
         </section>

@@ -22,7 +22,7 @@ Reusing clients of type "company" was rejected: a client needs a unique email an
 CRM data, and a referrer is not a customer.
 
 ## Data
-- `partners`: name (unique), phone (optional), `default_commission_percent decimal(5,2)` (0–100),
+- `partners`: name (unique), phone (optional), `default_commission_percent decimal(5,2)` (0–100, optional),
   notes (optional), soft deletes. Archiving keeps old projects readable.
 - `projects`: nullable `partner_id` (restrict on delete) and nullable `partner_commission_percent
   decimal(5,2)`. No partner means "mine", so existing projects need no data change.

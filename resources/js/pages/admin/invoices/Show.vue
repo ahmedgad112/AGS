@@ -1,12 +1,15 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
+import { Printer } from '@lucide/vue';
 import InvoiceStatusBadge from '@/components/InvoiceStatusBadge.vue';
 import MoneyForm from '@/components/MoneyForm.vue';
+import EditPaymentButton from '@/components/EditPaymentButton.vue';
 import ReasonButton from '@/components/ReasonButton.vue';
+import { Button } from '@/components/ui/button';
 import { useCan } from '@/composables/useCan';
 import { useFormat } from '@/composables/useFormat';
-import { cancel, index } from '@/routes/admin/invoices';
-import { store, voidMethod } from '@/routes/admin/invoices/payments';
+import { cancel, index, print } from '@/routes/admin/invoices';
+import { store, update, voidMethod } from '@/routes/admin/invoices/payments';
 import { show as showProject } from '@/routes/admin/projects';
 
 const props = defineProps<{
@@ -71,6 +74,13 @@ const money = (value: string) =>
             </div>
             <div class="flex items-center gap-2">
                 <InvoiceStatusBadge :status="invoice.status" />
+                <Button variant="outline" size="sm" as-child>
+                    <Link :href="print(invoice.id)">
+                        <Printer class="size-4" />{{
+                            $t('invoices.print.button')
+                        }}
+                    </Link>
+                </Button>
                 <ReasonButton
                     v-if="
                         can('invoices.manage') && invoice.status !== 'cancelled'
@@ -153,17 +163,36 @@ const money = (value: string) =>
                             </template>
                         </span>
                     </span>
-                    <ReasonButton
+                    <span
                         v-if="can('invoices.manage') && !payment.voided"
-                        :url="
-                            voidMethod.url({
-                                invoice: invoice.id,
-                                payment: payment.id,
-                            })
-                        "
-                        :label="$t('invoices.void')"
-                        :title="$t('invoices.void_title')"
-                    />
+                        class="flex gap-2"
+                    >
+                        <EditPaymentButton
+                            :url="
+                                update.url({
+                                    invoice: invoice.id,
+                                    payment: payment.id,
+                                })
+                            "
+                            :payment="payment"
+                            :max="
+                                String(
+                                    Number(invoice.remaining) +
+                                        Number(payment.amount),
+                                )
+                            "
+                        />
+                        <ReasonButton
+                            :url="
+                                voidMethod.url({
+                                    invoice: invoice.id,
+                                    payment: payment.id,
+                                })
+                            "
+                            :label="$t('invoices.void')"
+                            :title="$t('invoices.void_title')"
+                        />
+                    </span>
                 </li>
             </ul>
             <p v-else class="text-sm text-muted-foreground">

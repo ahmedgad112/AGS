@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property int $id
  * @property string $name
  * @property string|null $phone
- * @property string $default_commission_percent
+ * @property string|null $default_commission_percent
  * @property string|null $notes
  */
 class Partner extends Model

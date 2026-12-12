@@ -22,7 +22,7 @@ type Partner = {
     name: string;
     phone: string | null;
     notes: string | null;
-    default_commission_percent: string;
+    default_commission_percent: string | null;
     archived: boolean;
 };
 
@@ -61,7 +61,7 @@ const edit = (partner: Partner) => {
     form.clearErrors();
     form.name = partner.name;
     form.phone = partner.phone ?? '';
-    form.default_commission_percent = partner.default_commission_percent;
+    form.default_commission_percent = partner.default_commission_percent ?? '';
     form.notes = partner.notes ?? '';
 };
 
@@ -112,7 +112,6 @@ const save = () => {
                     step="0.01"
                     min="0"
                     max="100"
-                    required
                 />
             </FormField>
             <FormField
@@ -157,9 +156,13 @@ const save = () => {
                 <span class="min-w-0">
                     <span class="block font-medium">{{ partner.name }}</span>
                     <span class="text-sm text-muted-foreground">
-                        {{
-                            number(Number(partner.default_commission_percent))
-                        }}%
+                        <template v-if="partner.default_commission_percent">
+                            {{
+                                number(
+                                    Number(partner.default_commission_percent),
+                                )
+                            }}%
+                        </template>
                         <template v-if="partner.phone">
                             · <bdi>{{ partner.phone }}</bdi>
                         </template>

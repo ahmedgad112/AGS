@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Invoice;
 use App\Models\InvoicePayment;
+use App\Models\PartnerPayout;
 use App\Models\Project;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -30,6 +31,34 @@ class FinanceService
             $this->ensureWithin((string) $data['amount'], $invoice->remaining());
             $invoice->payments()->create($data);
             $this->total($invoice);
+        });
+    }
+
+    /**
+     * Correct a payment. The audit log keeps what it said before.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    public function updatePayment(Invoice $invoice, InvoicePayment $payment, array $data): void
+    {
+        DB::transaction(function () use ($invoice, $payment, $data): void {
+            $invoice = Invoice::whereKey($invoice->id)->lockForUpdate()->firstOrFail();
+            $payment->refresh();
+            $this->ensureWithin((string) $data['amount'], bcadd($invoice->remaining(), $payment->amount, 2));
+            $payment->update($data);
+            $this->total($invoice);
+        });
+    }
+
+    /** @param  array<string, mixed>  $data */
+    public function updatePayout(Project $project, PartnerPayout $payout, array $data): void
+    {
+        DB::transaction(function () use ($project, $payout, $data): void {
+            $project = Project::withTrashed()->whereKey($project->id)->lockForUpdate()->firstOrFail();
+            $payout->refresh();
+            $share = $this->share($project);
+            $this->ensureWithin((string) $data['amount'], bcadd($share['remaining'] ?? '0.00', $payout->amount, 2));
+            $payout->update($data);
         });
     }
 

@@ -330,6 +330,8 @@ class ProjectController extends Controller
                 'status' => $invoice->status(),
             ]),
             'share' => $share,
+            'unbilled' => app(FinanceService::class)->unbilled($project),
+            'today' => Invoice::today(),
             'payouts' => $share === null ? [] : $project->payouts->sortByDesc('id')->values()
                 ->map(fn (PartnerPayout $payout): array => [
                     'id' => $payout->id,

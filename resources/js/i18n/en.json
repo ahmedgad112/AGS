@@ -842,7 +842,27 @@
             "paid_on": "Payment date",
             "method": "Method",
             "note": "Notes"
-        }
+        },
+        "print": {
+            "button": "Print / PDF",
+            "template": "Template",
+            "language": "Language",
+            "back": "Back",
+            "invoice": "Invoice",
+            "to": "Billed to",
+            "item": "Description",
+            "thanks": "Thank you for your business.",
+            "templates": {
+                "classic": "Classic",
+                "colorful": "Colorful",
+                "compact": "Compact"
+            }
+        },
+        "edit_payment": "Edit payment",
+        "quick": "Create invoice",
+        "quick_rest": "What is left of the project price",
+        "quick_percent": "A percentage of the project price (%)",
+        "quick_amount": "Another amount"
     },
     "impersonation": {
         "start": "Sign in as",

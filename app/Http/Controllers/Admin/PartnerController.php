@@ -60,7 +60,7 @@ class PartnerController extends Controller
         return $request->validate([
             'name' => ['required', 'string', 'max:255', Rule::unique(Partner::class)->ignore($partner)],
             'phone' => ['nullable', 'string', 'max:40'],
-            'default_commission_percent' => ['required', 'decimal:0,2', 'between:0,100'],
+            'default_commission_percent' => ['nullable', 'decimal:0,2', 'between:0,100'],
             'notes' => ['nullable', 'string', 'max:5000'],
         ]);
     }

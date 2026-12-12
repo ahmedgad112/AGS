@@ -20,6 +20,15 @@ class PayoutController extends Controller
         return $this->done('paid');
     }
 
+    public function update(MoneyRequest $request, Project $project, PartnerPayout $payout, FinanceService $finance): RedirectResponse
+    {
+        abort_unless($payout->project_id === $project->id && $payout->voided_at === null
+            && $payout->partner_id === $project->getAttribute('partner_id'), 404);
+        $finance->updatePayout($project, $payout, $request->validated());
+
+        return $this->done('updated');
+    }
+
     public function void(Request $request, Project $project, PartnerPayout $payout): RedirectResponse
     {
         abort_unless($payout->project_id === $project->id && $payout->voided_at === null, 404);

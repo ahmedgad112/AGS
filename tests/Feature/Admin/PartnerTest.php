@@ -121,3 +121,14 @@ test('the project list shows who brought each project and filters by it', functi
         ->has('projects.data', 1)->where('projects.data.0.partner', 'Nour'));
     $this->get(route('admin.projects.index'))->assertInertia(fn ($page) => $page->has('projects.data', 2));
 });
+
+test('a company needs only a name, and its projects then carry no percentage until one is typed', function () {
+    $this->actingAs($this->admin)->post(route('admin.partners.store'), ['name' => 'Bare'])->assertSessionHasNoErrors();
+    $bare = Partner::where('name', 'Bare')->sole();
+
+    $project = referredProject(['partner_id' => $bare->id]);
+
+    expect($bare->default_commission_percent)->toBeNull()
+        ->and($project->partner_commission_percent)->toBeNull()
+        ->and($project->commissionAmount())->toBeNull();
+});

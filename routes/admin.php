@@ -119,8 +119,10 @@ Route::middleware(['auth', 'verified', LogActivity::class, 'can:'.Permission::Ad
                     Route::put('{invoice}/cancel', 'cancel')->name('cancel');
                     Route::post('{invoice}/payments', 'pay')->name('payments.store');
                     Route::put('{invoice}/payments/{payment}/void', 'void')->name('payments.void');
+                    Route::put('{invoice}/payments/{payment}', 'updatePayment')->name('payments.update');
                 });
                 Route::get('{invoice}', 'show')->whereNumber('invoice')->name('show');
+                Route::get('{invoice}/print', 'paper')->whereNumber('invoice')->name('print');
             });
 
         Route::controller(PayoutController::class)
@@ -128,6 +130,7 @@ Route::middleware(['auth', 'verified', LogActivity::class, 'can:'.Permission::Ad
             ->prefix('projects/{project}/payouts')->name('projects.payouts.')->group(function () {
                 Route::post('/', 'store')->name('store');
                 Route::put('{payout}/void', 'void')->name('void');
+                Route::put('{payout}', 'update')->name('update');
             });
 
         // The permission opens the door; a policy then checks the particular project.

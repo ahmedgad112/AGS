@@ -842,7 +842,27 @@
             "paid_on": "تاريخ الدفع",
             "method": "طريقة الدفع",
             "note": "ملاحظات"
-        }
+        },
+        "print": {
+            "button": "طباعة / PDF",
+            "template": "التمبلت",
+            "language": "اللغة",
+            "back": "رجوع",
+            "invoice": "فاتورة",
+            "to": "فاتورة إلى",
+            "item": "البيان",
+            "thanks": "شكرًا لتعاملكم معنا.",
+            "templates": {
+                "classic": "كلاسيك",
+                "colorful": "ملوّن",
+                "compact": "مختصر"
+            }
+        },
+        "edit_payment": "تعديل الدفعة",
+        "quick": "إنشاء فاتورة",
+        "quick_rest": "الباقي من ثمن المشروع",
+        "quick_percent": "نسبة من ثمن المشروع (%)",
+        "quick_amount": "مبلغ تاني"
     },
     "impersonation": {
         "start": "الدخول بحسابه",

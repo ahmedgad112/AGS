@@ -10,6 +10,7 @@ use App\Models\Invoice;
 use App\Models\InvoicePayment;
 use App\Models\Project;
 use App\Services\FinanceService;
+use App\Services\SettingsService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -104,6 +105,43 @@ class InvoiceController extends Controller
         ]);
     }
 
+    /** The paper the client receives: nothing about referral companies or voided records. */
+    public function paper(Invoice $invoice, SettingsService $settings): Response
+    {
+        $invoice->load('project.client');
+        $client = $invoice->project?->client;
+        $both = fn (string $key): array => ['ar' => $settings->get("{$key}_ar"), 'en' => $settings->get("{$key}_en")];
+
+        return Inertia::render('admin/invoices/Print', [
+            'invoice' => [
+                ...$this->row($invoice),
+                'issued_on' => $invoice->issued_on->toDateString(),
+                'notes' => $invoice->notes,
+            ],
+            'client' => [
+                'name' => $client?->getAttribute('name'),
+                'company' => $client?->getAttribute('company'),
+                'phone' => $client?->getAttribute('phone'),
+                'email' => $client?->getAttribute('email'),
+                'address' => $client?->getAttribute('address'),
+            ],
+            'payments' => $invoice->payments()->whereNull('voided_at')->orderBy('paid_on')->orderBy('id')->get()
+                ->map(fn (InvoicePayment $payment): array => [
+                    'id' => $payment->id,
+                    'amount' => $payment->amount,
+                    'paid_on' => $payment->paid_on->toDateString(),
+                    'method' => $payment->method->value,
+                ]),
+            'issuer' => [
+                'name' => $both('company_name'),
+                'address' => $both('address'),
+                'email' => $settings->get('email'),
+                'phone' => $settings->get('phone'),
+                'logo' => $settings->branding()['logo'],
+            ],
+        ]);
+    }
+
     public function cancel(Request $request, Invoice $invoice): RedirectResponse
     {
         $this->finance->cancel($invoice, $this->reason($request));
@@ -116,6 +154,15 @@ class InvoiceController extends Controller
     {
         $this->finance->pay($invoice, $request->record());
         $this->toast('paid');
+
+        return back();
+    }
+
+    public function updatePayment(MoneyRequest $request, Invoice $invoice, InvoicePayment $payment): RedirectResponse
+    {
+        abort_unless($payment->invoice_id === $invoice->id && $payment->voided_at === null, 404);
+        $this->finance->updatePayment($invoice, $payment, $request->validated());
+        $this->toast('updated');
 
         return back();
     }

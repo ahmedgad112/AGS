@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\RoleName;
+use App\Models\AuditLog;
 use App\Models\Client;
 use App\Models\Invoice;
 use App\Models\Partner;
@@ -49,6 +50,13 @@ test('an invoice gets a code and the project currency, and suggests what is left
         ->and($invoice->status())->toBe('unpaid');
     $this->get(route('admin.invoices.create', ['project' => $this->project->id]))
         ->assertInertia(fn ($page) => $page->where('projects.0.remaining', '20000.00'));
+});
+
+test('the project page offers what is left to bill today', function () {
+    makeInvoice();
+
+    $this->get(route('admin.projects.show', $this->project))->assertInertia(fn ($page) => $page
+        ->where('money.unbilled', '20000.00')->where('money.today', Invoice::today()));
 });
 
 test('payments move the invoice to paid and never exceed what remains', function () {
@@ -137,4 +145,47 @@ test('a project with invoices keeps its currency', function () {
     $this->actingAs($admin)->put(route('admin.projects.update', $this->project), [
         'name' => 'Clinic', 'client_id' => $this->client->id, 'status' => 'new', 'priority' => 'high', 'currency' => 'USD',
     ])->assertSessionHasErrors('currency');
+});
+
+test('the printed invoice lists live payments and says nothing about the referral company', function () {
+    $partner = Partner::create(['name' => 'Nour', 'default_commission_percent' => '20']);
+    $this->project->update(['partner_id' => $partner->id, 'partner_commission_percent' => '20']);
+    $invoice = makeInvoice();
+    pay($invoice, '100')->assertSessionHasNoErrors();
+    pay($invoice, '50')->assertSessionHasNoErrors();
+    $this->put(route('admin.invoices.payments.void', [$invoice, $invoice->payments()->latest('id')->first()]), ['reason' => 'x']);
+
+    $this->get(route('admin.invoices.print', $invoice))->assertOk()->assertDontSee('Nour')
+        ->assertInertia(fn ($page) => $page->component('admin/invoices/Print')
+            ->has('payments', 1)->where('payments.0.amount', '100.00')->where('client.name', 'C'));
+
+    $this->actingAs($this->pm)->get(route('admin.invoices.print', $invoice))->assertForbidden();
+});
+
+test('a payment can be corrected within what the invoice allows, and the change is logged', function () {
+    $invoice = makeInvoice();
+    pay($invoice, '1000')->assertSessionHasNoErrors();
+    $payment = $invoice->payments()->sole();
+    $url = route('admin.invoices.payments.update', [$invoice, $payment]);
+    $data = ['amount' => '30000', 'paid_on' => '2026-12-03', 'method' => 'cash', 'note' => 'Corrected'];
+
+    $this->put($url, [...$data, 'amount' => '30000.01'])->assertSessionHasErrors('amount');
+    $this->put($url, $data)->assertSessionHasNoErrors();
+
+    expect($invoice->fresh())->paid_total->toBe('30000.00')
+        ->and($payment->fresh())->note->toBe('Corrected')->user_id->toBe($this->accountant->id)
+        ->and(AuditLog::where('auditable_type', $payment->getMorphClass())->where('event', 'updated')->exists())->toBeTrue();
+    $this->actingAs($this->pm)->put($url, $data)->assertForbidden();
+});
+
+test('a payout to the company can be corrected up to its share', function () {
+    $partner = Partner::create(['name' => 'Nour', 'default_commission_percent' => '20']);
+    $this->project->update(['partner_id' => $partner->id, 'partner_commission_percent' => '20']);
+    $data = ['amount' => '4000', 'paid_on' => '2026-12-02', 'method' => 'cash'];
+    $this->post(route('admin.projects.payouts.store', $this->project), $data)->assertSessionHasNoErrors();
+    $url = route('admin.projects.payouts.update', [$this->project, $this->project->payouts()->sole()]);
+
+    $this->put($url, [...$data, 'amount' => '10000.01'])->assertSessionHasErrors('amount');
+    $this->put($url, [...$data, 'amount' => '10000', 'note' => 'All of it'])->assertSessionHasNoErrors();
+    expect($this->project->payouts()->sole())->amount->toBe('10000.00')->note->toBe('All of it');
 });

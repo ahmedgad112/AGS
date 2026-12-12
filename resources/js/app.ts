@@ -15,6 +15,7 @@ void createInertiaApp({
     layout: (name) => {
         switch (true) {
             case name === 'ErrorPage':
+            case name === 'admin/invoices/Print':
                 return null;
             case name.startsWith('site/'):
                 return SiteLayout;

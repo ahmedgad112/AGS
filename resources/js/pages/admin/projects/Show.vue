@@ -12,11 +12,13 @@ import { useI18n } from 'vue-i18n';
 import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import InputError from '@/components/InputError.vue';
 import ProjectMoney from '@/components/ProjectMoney.vue';
+import QuickInvoiceButton from '@/components/QuickInvoiceButton.vue';
 import type { Money } from '@/components/ProjectMoney.vue';
 import SelectBox from '@/components/SelectBox.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { useCan } from '@/composables/useCan';
 import { useFormat } from '@/composables/useFormat';
 import {
     destroy,
@@ -97,6 +99,7 @@ defineOptions({
 });
 
 const { t } = useI18n();
+const can = useCan();
 const { date, dateTime, number } = useFormat();
 
 const tabs = [
@@ -309,6 +312,14 @@ const publish = () => router.post(portfolio.url(props.project.id));
                 </p>
             </div>
             <div class="flex flex-wrap gap-2">
+                <QuickInvoiceButton
+                    v-if="money && can('invoices.manage')"
+                    :project-id="project.id"
+                    :currency="project.currency"
+                    :contract-value="project.contract_value"
+                    :unbilled="money.unbilled"
+                    :today="money.today"
+                />
                 <Button
                     v-if="abilities.publish"
                     variant="outline"

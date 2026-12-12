@@ -18,6 +18,7 @@ expenses, installments, editing an issued invoice.
 - Payments: above zero, at most what remains, dated today (Cairo) or earlier, with a method (cash,
   bank transfer, Vodafone Cash, InstaPay, other).
 - Status is derived: cancelled, paid, overdue, partly paid, unpaid.
+- A live payment or payout can be corrected within the same limits; the audit log keeps the old values.
 - Nothing is deleted. A payment or payout is voided with a reason; an invoice is cancelled with a
   reason, only once it has no live payment.
 - Company share = contract value × project percentage. Payouts cannot exceed what is left of it.

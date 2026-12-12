@@ -91,6 +91,7 @@ return [
         'restored' => 'Company restored.',
     ],
     'invoices' => [
+        'updated' => 'Payment updated.',
         'issued' => 'Invoice issued.',
         'cancelled' => 'Invoice cancelled.',
         'paid' => 'Payment recorded.',
