@@ -15,6 +15,7 @@ use App\Models\User;
 use Database\Seeders\ContentSeeder;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Spatie\Permission\Models\Permission as PermissionModel;
@@ -211,4 +212,18 @@ test('sign-ins, visits, actions, downloads and refusals are all logged without s
 
     $this->get(route('admin.audit-logs.index', ['kind' => 'sign_ins', 'user' => $developer->id]))
         ->assertInertia(fn ($page) => $page->loadDeferredProps(fn ($reload) => $reload->has('logs.data', 3)));
+});
+
+test('the log date filter follows Cairo days and ignores hovering', function () {
+    DB::table('audit_logs')->delete();
+    // 00:30 on the 10th in Cairo is still the 9th in UTC.
+    $this->travelTo('2026-03-09 22:30:00');
+    AuditLog::activity('login', [], $this->super->id);
+    $this->travelBack();
+
+    $this->actingAs($this->super)->withHeader('Purpose', 'prefetch')->get(route('admin.dashboard'))->assertOk();
+    expect(AuditLog::where('event', 'visited')->count())->toBe(0);
+
+    $this->flushHeaders()->get(route('admin.audit-logs.index', ['kind' => 'sign_ins', 'from' => '2026-03-10', 'to' => '2026-03-10']))
+        ->assertInertia(fn ($page) => $page->loadDeferredProps(fn ($reload) => $reload->has('logs.data', 1)));
 });

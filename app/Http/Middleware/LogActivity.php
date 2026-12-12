@@ -20,7 +20,7 @@ class LogActivity
         $route = (string) $request->route()?->getName();
 
         // Partial reloads and profile pictures are parts of a page already recorded.
-        if ($request->user() === null || $request->hasHeader('X-Inertia-Partial-Data') || str_ends_with($route, '.avatar')) {
+        if ($request->user() === null || $request->hasHeader('X-Inertia-Partial-Data') || $request->header('Purpose') === 'prefetch' || str_ends_with($route, '.avatar')) {
             return $response;
         }
 

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -37,8 +38,8 @@ class AuditLogController extends Controller
                 ->when($filters['kind'] === 'changes', fn (Builder $query) => $query->whereNotIn('event', array_merge(...array_values(self::KINDS))))
                 ->when(self::KINDS[$filters['kind']] ?? null, fn (Builder $query, array $events) => $query->whereIn('event', $events))
                 ->when($filters['user'], fn (Builder $query, int|string $user) => $query->where('user_id', $user))
-                ->when($filters['from'], fn (Builder $query, string $from) => $query->whereDate('created_at', '>=', $from))
-                ->when($filters['to'], fn (Builder $query, string $to) => $query->whereDate('created_at', '<=', $to))
+                ->when($filters['from'], fn (Builder $query, string $from) => $query->where('created_at', '>=', $this->moment($from)->startOfDay()->utc()))
+                ->when($filters['to'], fn (Builder $query, string $to) => $query->where('created_at', '<=', $this->moment($to)->endOfDay()->utc()))
                 ->when($filters['search'] !== '', fn (Builder $query) => $query->where(fn (Builder $query) => $query
                     ->where('new_values', 'like', "%{$filters['search']}%")
                     ->orWhere('old_values', 'like', "%{$filters['search']}%")
@@ -56,6 +57,11 @@ class AuditLogController extends Controller
                     'created_at' => $log->created_at->toIso8601String(),
                 ])),
         ]);
+    }
+
+    private function moment(string $date): CarbonImmutable
+    {
+        return CarbonImmutable::parse($date, (string) config('app.business_timezone'));
     }
 
     private function date(Request $request, string $key): string

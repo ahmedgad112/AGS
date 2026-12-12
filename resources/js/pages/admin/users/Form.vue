@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import PermissionGrid from '@/components/PermissionGrid.vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
@@ -36,6 +36,16 @@ const form = useForm({
     is_active: props.user?.is_active ?? true,
     permissions: [...(props.user?.permissions ?? [])],
 });
+
+// The grid is hidden for clients; leftover ticks would be refused with nowhere to show why.
+watch(
+    () => form.roles.includes('Client'),
+    (isClient) => {
+        if (isClient) {
+            form.permissions = [];
+        }
+    },
+);
 
 const inherited = computed(() =>
     form.roles.flatMap((role) => props.rolePermissions[role] ?? []),
