@@ -1,15 +1,17 @@
 <script setup lang="ts">
 import { Head, Link, useForm } from '@inertiajs/vue3';
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import SelectBox from '@/components/SelectBox.vue';
 import FormField from '@/components/site/FormField.vue';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useCan } from '@/composables/useCan';
 import { index, store, update } from '@/routes/admin/projects';
 
 type Option = { id: number; name: string };
+type Company = Option & { percent?: string };
 
 const props = defineProps<{
     project: (Record<string, any> & { id: number }) | null;
@@ -20,6 +22,7 @@ const props = defineProps<{
         statuses: string[];
         priorities: string[];
         clients: Option[];
+        partners: Company[];
         staff: Option[];
         categories: Option[];
         technologies: Option[];
@@ -52,6 +55,8 @@ const initial: Record<string, any> = {
         ]),
     ),
     client_id: props.project?.client_id ?? '',
+    partner_id: props.project?.partner_id ?? null,
+    partner_commission_percent: props.project?.partner_commission_percent ?? '',
     project_category_id: props.project?.project_category_id ?? '',
     manager_id: props.project?.manager_id ?? '',
     status: props.project?.status ?? 'new',
@@ -64,6 +69,7 @@ const initial: Record<string, any> = {
     technologies: props.project?.technologies ?? [],
 };
 
+const can = useCan();
 const form = useForm<Record<string, any>>(initial);
 const errors = computed(
     () => form.errors as Record<string, string | undefined>,
@@ -76,6 +82,24 @@ const toggle = (key: string, id: number, checked: boolean) => {
     form[key] = checked
         ? [...form[key], id]
         : form[key].filter((item: number) => item !== id);
+};
+
+const byCompany = ref(initial.partner_id !== null);
+
+const chooseSource = (company: boolean) => {
+    byCompany.value = company;
+
+    if (!company) {
+        form.partner_id = null;
+        form.partner_commission_percent = '';
+    }
+};
+
+// A newly chosen company brings its usual percentage with it.
+const chooseCompany = (id: number | string | null) => {
+    const company = props.options.partners.find((item) => item.id === id);
+    form.partner_id = company?.id ?? null;
+    form.partner_commission_percent = company?.percent ?? '';
 };
 
 const submit = () => {
@@ -117,6 +141,59 @@ const submit = () => {
                 :placeholder="$t('form.choose')"
             />
         </FormField>
+        <fieldset class="flex flex-wrap items-center gap-4 sm:col-span-2">
+            <legend class="mb-2 text-sm font-medium">
+                {{ $t('projects.source.label') }}
+            </legend>
+            <label class="flex items-center gap-2 text-sm">
+                <input
+                    type="radio"
+                    name="source"
+                    :checked="!byCompany"
+                    @change="chooseSource(false)"
+                />
+                {{ $t('projects.source.mine') }}
+            </label>
+            <label class="flex items-center gap-2 text-sm">
+                <input
+                    type="radio"
+                    name="source"
+                    :checked="byCompany"
+                    @change="chooseSource(true)"
+                />
+                {{ $t('projects.source.company') }}
+            </label>
+        </fieldset>
+        <template v-if="byCompany">
+            <FormField
+                id="partner_id"
+                :label="$t('projects.fields.partner_id')"
+                :error="errors.partner_id"
+            >
+                <SelectBox
+                    id="partner_id"
+                    :model-value="form.partner_id ?? ''"
+                    :options="choices(options.partners)"
+                    :placeholder="$t('form.choose')"
+                    @update:model-value="chooseCompany"
+                />
+            </FormField>
+            <FormField
+                v-if="canSeeCost || (!project && can('projects.financials'))"
+                id="partner_commission_percent"
+                :label="$t('projects.fields.partner_commission_percent')"
+                :error="errors.partner_commission_percent"
+            >
+                <Input
+                    id="partner_commission_percent"
+                    v-model="form.partner_commission_percent"
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    max="100"
+                />
+            </FormField>
+        </template>
         <FormField
             id="status"
             :label="$t('common.status')"

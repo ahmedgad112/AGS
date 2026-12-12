@@ -96,7 +96,11 @@ const closeDrawer = () => setOpenMobile(false);
                             :is-active="isActive(item)"
                             :tooltip="$t(item.title)"
                         >
-                            <Link :href="item.href" @click="closeDrawer">
+                            <Link
+                                :href="item.href"
+                                prefetch
+                                @click="closeDrawer"
+                            >
                                 <component :is="item.icon" />
                                 <span>{{ $t(item.title) }}</span>
                             </Link>

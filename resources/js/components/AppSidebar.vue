@@ -5,6 +5,7 @@ import {
     Contact,
     FolderKanban,
     Globe,
+    Handshake,
     Inbox,
     LayoutGrid,
     ListTodo,
@@ -38,6 +39,7 @@ import { index as content } from '@/routes/admin/content';
 import { index as employees } from '@/routes/admin/employees';
 import { index as leads } from '@/routes/admin/leads';
 import { index as messages } from '@/routes/admin/messages';
+import { index as partners } from '@/routes/admin/partners';
 import { index as projects } from '@/routes/admin/projects';
 import { index as roles } from '@/routes/admin/roles';
 import { edit as companySettings } from '@/routes/admin/settings';
@@ -75,6 +77,13 @@ const groups = computed<NavGroup[]>(() => {
                     section: '/admin/projects',
                     icon: FolderKanban,
                     permission: 'projects.view',
+                },
+                {
+                    title: 'nav.partners',
+                    href: partners(),
+                    section: '/admin/partners',
+                    icon: Handshake,
+                    permission: 'projects.financials',
                 },
                 {
                     title: 'nav.tasks',

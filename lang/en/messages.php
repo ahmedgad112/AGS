@@ -40,6 +40,7 @@ return [
         'logged' => 'Communication recorded.',
         'uploaded' => 'Document uploaded.',
         'email_has_account' => 'An account already uses this email.',
+        'no_email' => 'Add an email for this client first.',
         'columns' => [
             'code' => 'Code',
             'name' => 'Name',
@@ -83,6 +84,11 @@ return [
         'archived' => 'Project archived.',
         'portfolio_draft' => 'Portfolio draft created. Review it before publishing.',
         'not_staff' => 'Choose an active staff account.',
+    ],
+    'partners' => [
+        'saved' => 'Company saved.',
+        'archived' => 'Company archived.',
+        'restored' => 'Company restored.',
     ],
     'assigned' => [
         'project_subject' => 'You were assigned to a project',

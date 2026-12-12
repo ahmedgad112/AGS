@@ -50,7 +50,8 @@
             "team": "Team and access",
             "website": "Website",
             "system": "System"
-        }
+        },
+        "partners": "Referral companies"
     },
     "auth": {
         "login_title": "Log in to your account",
@@ -404,7 +405,9 @@
         "whatsapp": "WhatsApp",
         "address": "Address",
         "hours": "Business hours",
-        "rights": "All rights reserved."
+        "rights": "All rights reserved.",
+        "quick_links": "Quick links",
+        "my_account": "My account"
     },
     "form": {
         "name": "Full name",
@@ -715,9 +718,20 @@
             "responsible": "Responsible",
             "milestone_title": "Milestone title",
             "update_title": "Update title",
-            "update_body": "What happened?"
+            "update_body": "What happened?",
+            "partner_id": "Company",
+            "partner_commission_percent": "Company percentage (%)",
+            "commission_amount": "Company's share",
+            "net_amount": "Your net",
+            "source": "Brought by"
         },
-        "show_archived": "Show archived"
+        "show_archived": "Show archived",
+        "source": {
+            "label": "Brought by",
+            "mine": "Me",
+            "company": "A company",
+            "all": "All sources"
+        }
     },
     "tasks": {
         "title": "Tasks",
@@ -763,5 +777,20 @@
         "write_comment": "Write a comment",
         "delete_title": "Delete this task?",
         "delete_description": "Its subtasks are deleted too."
+    },
+    "partners": {
+        "title": "Referral companies",
+        "intro": "Companies that bring you projects for a share of the contract value.",
+        "empty": "No companies yet",
+        "add": "Add company",
+        "archived": "Archived",
+        "fields": {
+            "name": "Company name",
+            "phone": "Phone",
+            "percent": "Usual percentage",
+            "notes": "Notes"
+        },
+        "archive_title": "Archive this company?",
+        "archive_description": "“{name}” can no longer be chosen. Its projects keep it, and you can restore it."
     }
 }

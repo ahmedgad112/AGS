@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\EmployeeController;
 use App\Http\Controllers\Admin\LeadController;
 use App\Http\Controllers\Admin\MessageController;
 use App\Http\Controllers\Admin\MilestoneController;
+use App\Http\Controllers\Admin\PartnerController;
 use App\Http\Controllers\Admin\ProjectController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\SettingController;
@@ -94,6 +95,16 @@ Route::middleware(['auth', 'verified', LogActivity::class, 'can:'.Permission::Ad
             Route::put('departments/{department}', [DepartmentController::class, 'update'])->name('departments.update');
             Route::delete('departments/{department}', [DepartmentController::class, 'destroy'])->name('departments.destroy');
         });
+
+        Route::controller(PartnerController::class)
+            ->middleware(['can:'.Permission::ProjectsView->value, 'can:'.Permission::ProjectsFinancials->value])
+            ->prefix('partners')->name('partners.')->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::post('/', 'store')->name('store');
+                Route::put('{partner}', 'update')->name('update');
+                Route::delete('{partner}', 'destroy')->name('destroy');
+                Route::put('{partner}/restore', 'restore')->whereNumber('partner')->name('restore');
+            });
 
         // The permission opens the door; a policy then checks the particular project.
         Route::middleware('can:'.Permission::ProjectsView->value)->prefix('projects')->name('projects.')->group(function () {

@@ -161,7 +161,10 @@ const bringBack = () => router.put(restore.url(props.client.id));
             <div class="flex flex-wrap gap-2">
                 <template v-if="!client.archived">
                     <Button
-                        v-if="can('clients.invite')"
+                        v-if="
+                            can('clients.invite') &&
+                            (client.email || client.has_account)
+                        "
                         variant="outline"
                         @click="sendInvite"
                     >

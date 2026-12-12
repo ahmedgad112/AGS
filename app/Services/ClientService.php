@@ -72,6 +72,10 @@ class ClientService
             return;
         }
 
+        if ($client->email === null) {
+            throw ValidationException::withMessages(['invite' => __('messages.clients.no_email')]);
+        }
+
         // Attaching an existing account would hand its access to this client record.
         if (User::where('email', $client->email)->exists()) {
             throw ValidationException::withMessages(['invite' => __('messages.clients.email_has_account')]);

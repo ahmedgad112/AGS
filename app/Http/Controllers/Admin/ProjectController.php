@@ -11,6 +11,7 @@ use App\Http\Requests\Admin\ProjectRequest;
 use App\Models\Attachment;
 use App\Models\AuditLog;
 use App\Models\Client;
+use App\Models\Partner;
 use App\Models\Project;
 use App\Models\ProjectCategory;
 use App\Models\ProjectMilestone;
@@ -43,17 +44,22 @@ class ProjectController extends Controller
         $overdue = $request->boolean('overdue');
         $archived = $request->boolean('archived');
 
+        $source = (string) $request->string('source');
+
         if ($archived) {
             Gate::authorize(Permission::ProjectsDelete->value);
         }
 
         return Inertia::render('admin/projects/Index', [
-            'filters' => ['search' => $search, 'status' => $status->value ?? '', 'overdue' => $overdue, 'archived' => $archived],
+            'filters' => ['search' => $search, 'status' => $status->value ?? '', 'overdue' => $overdue, 'archived' => $archived, 'source' => $source],
+            'partners' => Partner::withTrashed()->orderBy('name')->get(['id', 'name']),
             'statuses' => array_column(ProjectStatus::cases(), 'value'),
-            'projects' => Project::visibleTo($request->user())->with(['client', 'manager:id,name'])
+            'projects' => Project::visibleTo($request->user())->with(['client', 'manager:id,name', 'partner'])
                 ->when($archived, fn ($query) => $query->onlyTrashed())
                 ->when($status, fn ($query) => $query->where('status', $status))
                 ->when($overdue, fn ($query) => $query->overdue())
+                ->when($source === 'mine', fn ($query) => $query->whereNull('partner_id'))
+                ->when(ctype_digit($source), fn ($query) => $query->where('partner_id', (int) $source))
                 ->when($search !== '', fn ($query) => $query->where(fn ($query) => $query
                     ->where('name', 'like', "%{$search}%")
                     ->orWhere('code', 'like', "%{$search}%")
@@ -65,6 +71,7 @@ class ProjectController extends Controller
                     'name' => $project->name,
                     'client' => $project->client?->getAttribute('name'),
                     'manager' => $project->manager?->name,
+                    'partner' => $project->partner?->getAttribute('name'),
                     'status' => $project->status->value,
                     'priority' => $project->priority->value,
                     'progress' => $project->progress,
@@ -105,6 +112,7 @@ class ProjectController extends Controller
             'project' => [
                 ...$this->details($project, $user->can('financials', $project)),
                 'client' => $project->client?->getAttribute('name'),
+                'partner' => $project->partner?->getAttribute('name'),
                 'category' => $project->category?->translated('name'),
                 'manager' => $project->manager?->name,
                 'member_names' => $project->members->pluck('name'),
@@ -283,6 +291,7 @@ class ProjectController extends Controller
             'options' => [
                 'statuses' => array_column(ProjectStatus::cases(), 'value'),
                 'priorities' => array_column(Priority::cases(), 'value'),
+                'partners' => $this->partnerOptions($project, $financial),
                 'clients' => Client::orderBy('name')->get()->map(fn (Client $client): array => [
                     'id' => $client->id,
                     'name' => $client->company ? "{$client->name} — {$client->company}" : $client->name,
@@ -294,6 +303,23 @@ class ProjectController extends Controller
                 'technologies' => Technology::orderBy('sort_order')->get(['id', 'name']),
             ],
         ]);
+    }
+
+    /**
+     * Companies that can be chosen: the active ones, plus the project's own if it was archived.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function partnerOptions(?Project $project, bool $financial): array
+    {
+        return array_values(Partner::withTrashed()
+            ->where(fn ($query) => $query->whereNull('deleted_at')->orWhere('id', $project?->partner_id))
+            ->orderBy('name')->get()
+            ->map(fn (Partner $partner): array => [
+                'id' => $partner->id,
+                'name' => $partner->name,
+                ...($financial ? ['percent' => $partner->default_commission_percent] : []),
+            ])->all());
     }
 
     /**
@@ -315,7 +341,7 @@ class ProjectController extends Controller
     {
         $details = [
             ...$project->only([
-                'id', 'code', 'name', 'client_id', 'project_category_id', 'manager_id', 'description', 'requirements',
+                'id', 'code', 'name', 'client_id', 'partner_id', 'project_category_id', 'manager_id', 'description', 'requirements',
                 'live_url', 'staging_url', 'repository_url', 'internal_notes', 'client_notes', 'progress_override',
                 'contract_value', 'currency',
             ]),
@@ -328,6 +354,9 @@ class ProjectController extends Controller
 
         if ($financial) {
             $details['internal_cost'] = $project->internal_cost;
+            $details['partner_commission_percent'] = $project->partner_commission_percent;
+            $details['commission_amount'] = $project->commissionAmount();
+            $details['net_amount'] = $project->netAmount();
         }
 
         return $details;

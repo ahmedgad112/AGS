@@ -25,9 +25,11 @@ use Illuminate\Support\Carbon;
  * @property Priority $priority
  * @property int $progress
  * @property int|null $progress_override
- * @property string|null $contract_value
+ * @property numeric-string|null $contract_value
  * @property string $currency
  * @property string|null $internal_cost
+ * @property int|null $partner_id
+ * @property numeric-string|null $partner_commission_percent
  * @property Carbon|null $start_on
  * @property Carbon|null $due_on
  * @property Carbon|null $delivered_on
@@ -39,12 +41,45 @@ class Project extends Model
     protected $guarded = ['id'];
 
     /** Hidden so it is never serialised by accident or copied into the audit log. */
-    protected $hidden = ['internal_cost'];
+    protected $hidden = ['internal_cost', 'partner_commission_percent'];
 
     /** @return BelongsTo<Client, $this> */
     public function client(): BelongsTo
     {
         return $this->belongsTo(Client::class)->withTrashed();
+    }
+
+    /** @return BelongsTo<Partner, $this> */
+    public function partner(): BelongsTo
+    {
+        return $this->belongsTo(Partner::class)->withTrashed();
+    }
+
+    /**
+     * The referring company's share of the contract value, rounded to the cent.
+     *
+     * @return numeric-string|null
+     */
+    public function commissionAmount(): ?string
+    {
+        if ($this->contract_value === null || $this->partner_commission_percent === null) {
+            return null;
+        }
+
+        $exact = bcdiv(bcmul($this->contract_value, $this->partner_commission_percent, 4), '100', 6);
+
+        return bcadd($exact, '0.005', 2);
+    }
+
+    public function netAmount(): ?string
+    {
+        $commission = $this->commissionAmount();
+
+        if ($commission === null || $this->contract_value === null) {
+            return null;
+        }
+
+        return bcsub($this->contract_value, $commission, 2);
     }
 
     /** @return BelongsTo<ProjectCategory, $this> */
@@ -141,6 +176,7 @@ class Project extends Model
             'delivered_on' => 'date',
             'contract_value' => 'decimal:2',
             'internal_cost' => 'decimal:2',
+            'partner_commission_percent' => 'decimal:2',
             'progress' => 'integer',
             'progress_override' => 'integer',
         ];

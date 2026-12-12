@@ -167,3 +167,21 @@ test('a new client email moves the portal login, unless another account holds it
     expect($client->fresh()->email)->toBe('new@example.com')
         ->and($account->fresh()->email)->toBe('new@example.com');
 });
+
+test('a client can be saved without an email or a company name', function () {
+    $first = makeClient($this, ['email' => '', 'company' => '']);
+    $second = makeClient($this, ['email' => null]);
+
+    expect($first->email)->toBeNull()->and($second->email)->toBeNull();
+
+    $this->post(route('admin.clients.invite', $first))->assertSessionHasErrors('invite');
+    $this->get(route('admin.clients.export'))->assertOk();
+    expect($first->fresh()->user_id)->toBeNull();
+});
+
+test('a client with a portal account keeps an email', function () {
+    $client = makeClient($this);
+    $this->post(route('admin.clients.invite', $client))->assertSessionHasNoErrors();
+
+    $this->put(route('admin.clients.update', $client), clientPayload(['email' => '']))->assertSessionHasErrors('email');
+});

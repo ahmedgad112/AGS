@@ -62,6 +62,7 @@ const contactRows = computed(() =>
                         v-for="link in links"
                         :key="link.key"
                         :href="link.href"
+                        prefetch
                         class="text-muted-foreground transition-colors hover:text-foreground"
                     >
                         {{ $t(link.key) }}
@@ -70,6 +71,7 @@ const contactRows = computed(() =>
                         v-for="item in site.menu"
                         :key="item.url"
                         :href="item.url"
+                        prefetch
                         class="text-muted-foreground transition-colors hover:text-foreground"
                     >
                         {{ item.title }}
@@ -80,7 +82,9 @@ const contactRows = computed(() =>
                     <LanguageSwitcher />
                     <ThemeToggle />
                     <Button as-child size="sm" class="hidden sm:inline-flex">
-                        <Link :href="request()">{{ $t('site.request') }}</Link>
+                        <Link :href="request()" prefetch>{{
+                            $t('site.request')
+                        }}</Link>
                     </Button>
                     <Button
                         variant="ghost"
@@ -99,16 +103,21 @@ const contactRows = computed(() =>
                 v-if="open"
                 class="flex flex-col gap-3 border-t px-5 py-4 lg:hidden"
             >
-                <Link v-for="link in links" :key="link.key" :href="link.href">{{
-                    $t(link.key)
-                }}</Link>
+                <Link
+                    v-for="link in links"
+                    :key="link.key"
+                    :href="link.href"
+                    prefetch
+                    >{{ $t(link.key) }}</Link
+                >
                 <Link
                     v-for="item in site.menu"
                     :key="item.url"
                     :href="item.url"
+                    prefetch
                     >{{ item.title }}</Link
                 >
-                <Link :href="request()" class="font-medium">{{
+                <Link :href="request()" prefetch class="font-medium">{{
                     $t('site.request')
                 }}</Link>
             </nav>
@@ -120,12 +129,27 @@ const contactRows = computed(() =>
 
         <footer class="border-t">
             <div
-                class="mx-auto grid w-full max-w-6xl gap-8 px-5 py-12 text-sm sm:grid-cols-3"
+                class="mx-auto grid w-full max-w-6xl gap-8 px-5 py-12 text-sm sm:grid-cols-2 lg:grid-cols-4"
             >
                 <div class="space-y-3">
                     <BrandLogo class="size-16" />
                     <p class="font-semibold">{{ page.props.company.name }}</p>
                 </div>
+                <nav
+                    class="flex flex-col items-start gap-2"
+                    :aria-label="$t('site.quick_links')"
+                >
+                    <p class="font-semibold">{{ $t('site.quick_links') }}</p>
+                    <Link
+                        v-for="link in links"
+                        :key="link.key"
+                        :href="link.href"
+                        prefetch
+                        class="text-muted-foreground transition-colors hover:text-foreground"
+                    >
+                        {{ $t(link.key) }}
+                    </Link>
+                </nav>
                 <dl class="space-y-2">
                     <div v-for="key in contactRows" :key="key">
                         <dt class="text-muted-foreground">
@@ -134,11 +158,17 @@ const contactRows = computed(() =>
                         <dd><bdi>{{ site.contact[key] }}</bdi></dd>
                     </div>
                 </dl>
-                <div class="flex flex-col gap-2">
+                <div class="flex flex-col items-start gap-2">
+                    <Button as-child size="sm">
+                        <Link :href="request()" prefetch>{{
+                            $t('site.request')
+                        }}</Link>
+                    </Button>
                     <Link
                         v-for="item in site.footer"
                         :key="item.url"
                         :href="item.url"
+                        prefetch
                         >{{ item.title }}</Link
                     >
                     <a
@@ -156,7 +186,7 @@ const contactRows = computed(() =>
                     >
                         {{
                             page.props.auth.user
-                                ? $t('nav.dashboard')
+                                ? $t('site.my_account')
                                 : $t('auth.log_in')
                         }}
                     </Link>

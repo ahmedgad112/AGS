@@ -50,7 +50,8 @@
             "team": "الفريق والصلاحيات",
             "website": "الموقع",
             "system": "النظام"
-        }
+        },
+        "partners": "شركات الإحالة"
     },
     "auth": {
         "login_title": "تسجيل الدخول إلى حسابك",
@@ -404,7 +405,9 @@
         "whatsapp": "واتساب",
         "address": "العنوان",
         "hours": "مواعيد العمل",
-        "rights": "جميع الحقوق محفوظة."
+        "rights": "جميع الحقوق محفوظة.",
+        "quick_links": "روابط سريعة",
+        "my_account": "حسابي"
     },
     "form": {
         "name": "الاسم الكامل",
@@ -715,9 +718,20 @@
             "responsible": "المسؤول",
             "milestone_title": "عنوان المرحلة",
             "update_title": "عنوان التحديث",
-            "update_body": "ماذا حدث؟"
+            "update_body": "ماذا حدث؟",
+            "partner_id": "الشركة",
+            "partner_commission_percent": "نسبة الشركة (%)",
+            "commission_amount": "نصيب الشركة",
+            "net_amount": "صافيلك",
+            "source": "مين جايب الشغل"
         },
-        "show_archived": "عرض المؤرشفة"
+        "show_archived": "عرض المؤرشفة",
+        "source": {
+            "label": "مين جايب الشغل",
+            "mine": "أنا",
+            "company": "شركة",
+            "all": "الكل"
+        }
     },
     "tasks": {
         "title": "المهام",
@@ -763,5 +777,20 @@
         "write_comment": "اكتب تعليقاً",
         "delete_title": "حذف هذه المهمة؟",
         "delete_description": "ستُحذف مهامها الفرعية أيضاً."
+    },
+    "partners": {
+        "title": "شركات الإحالة",
+        "intro": "الشركات اللي بتجيبلك شغل مقابل نسبة من قيمة العقد.",
+        "empty": "مفيش شركات لسه",
+        "add": "إضافة شركة",
+        "archived": "مؤرشفة",
+        "fields": {
+            "name": "اسم الشركة",
+            "phone": "رقم التليفون",
+            "percent": "النسبة المعتادة",
+            "notes": "ملاحظات"
+        },
+        "archive_title": "أرشفة الشركة دي؟",
+        "archive_description": "مش هتقدر تختار «{name}» لمشاريع جديدة. مشاريعها بتفضل زي ما هي، وتقدر ترجّعها."
     }
 }

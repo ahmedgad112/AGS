@@ -15,7 +15,8 @@ class ClientRequest extends FormRequest
 {
     protected function prepareForValidation(): void
     {
-        $this->merge(['email' => Str::lower((string) $this->input('email'))]);
+        // No email is stored as null, so it never collides with another client's blank one.
+        $this->merge(['email' => $this->filled('email') ? Str::lower((string) $this->input('email')) : null]);
     }
 
     /** @return array<string, ValidationRule|array<mixed>|string> */
@@ -23,13 +24,16 @@ class ClientRequest extends FormRequest
     {
         $text = ['nullable', 'string', 'max:255'];
         $short = ['nullable', 'string', 'max:100'];
+        $client = $this->route('client');
+        // A portal account signs in with the email, so it cannot be cleared.
+        $hasAccount = $client instanceof Client && $client->user_id !== null;
 
         return [
             'type' => ['required', Rule::enum(ClientType::class)],
             'name' => ['required', 'string', 'max:255'],
-            'company' => [...$text, 'required_if:type,company'],
+            'company' => $text,
             // Archived clients keep their email: restore the record instead of duplicating it.
-            'email' => ['required', 'email', 'max:255', Rule::unique(Client::class)->ignore($this->route('client'))],
+            'email' => [$hasAccount ? 'required' : 'nullable', 'email', 'max:255', Rule::unique(Client::class)->ignore($this->route('client'))],
             'phone' => ['nullable', 'string', 'max:40'],
             'whatsapp' => ['nullable', 'string', 'max:40'],
             'country' => $short,

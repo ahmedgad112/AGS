@@ -120,7 +120,7 @@ const submit = () => {
                 :id="field.name"
                 v-model="form[field.name]"
                 :type="field.type"
-                :required="['name', 'email'].includes(field.name)"
+                :required="field.name === 'name'"
             />
         </FormField>
 

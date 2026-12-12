@@ -19,6 +19,7 @@ type Row = {
     name: string;
     client: string | null;
     manager: string | null;
+    partner: string | null;
     status: string;
     priority: string;
     progress: number;
@@ -28,11 +29,13 @@ type Row = {
 const props = defineProps<{
     projects: Paginated<Row>;
     statuses: string[];
+    partners: { id: number; name: string }[];
     filters: {
         search: string;
         status: string;
         overdue: boolean;
         archived: boolean;
+        source: string;
     };
 }>();
 
@@ -52,6 +55,7 @@ const apply = () =>
             ...(filters.status ? { status: filters.status } : {}),
             ...(filters.overdue ? { overdue: '1' } : {}),
             ...(filters.archived ? { archived: '1' } : {}),
+            ...(filters.source ? { source: filters.source } : {}),
         },
         { preserveState: true, replace: true },
     );
@@ -92,6 +96,22 @@ const applySoon = useDebounceFn(apply, 300);
                 <option value="">{{ $t('projects.all_statuses') }}</option>
                 <option v-for="value in statuses" :key="value" :value="value">
                     {{ $t(`projects.statuses.${value}`) }}
+                </option>
+            </select>
+            <select
+                v-model="filters.source"
+                class="h-9 rounded-md border bg-background px-3 text-sm"
+                :aria-label="$t('projects.source.label')"
+                @change="apply"
+            >
+                <option value="">{{ $t('projects.source.all') }}</option>
+                <option value="mine">{{ $t('projects.source.mine') }}</option>
+                <option
+                    v-for="partner in partners"
+                    :key="partner.id"
+                    :value="String(partner.id)"
+                >
+                    {{ partner.name }}
                 </option>
             </select>
             <label class="flex items-center gap-2 text-sm">
@@ -156,6 +176,11 @@ const applySoon = useDebounceFn(apply, 300);
                         </span>
                     </span>
                     <span class="flex items-center gap-2">
+                        <Badge
+                            :variant="project.partner ? 'default' : 'outline'"
+                        >
+                            {{ project.partner ?? $t('projects.source.mine') }}
+                        </Badge>
                         <span class="text-sm tabular-nums">
                             {{ project.progress }}%
                         </span>

@@ -8,6 +8,7 @@ import {
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import { Archive, Download, Pencil, Plus } from '@lucide/vue';
 import { computed, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
 import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import InputError from '@/components/InputError.vue';
 import SelectBox from '@/components/SelectBox.vue';
@@ -92,6 +93,7 @@ defineOptions({
     layout: { breadcrumbs: [{ title: 'nav.projects', href: index() }] },
 });
 
+const { t } = useI18n();
 const { date, dateTime, number } = useFormat();
 
 const tabs = [
@@ -130,7 +132,23 @@ const facts = computed(() =>
                 props.project.contract_value &&
                 `${number(Number(props.project.contract_value))} ${props.project.currency}`,
         },
+        {
+            key: 'source',
+            value: props.project.partner ?? t('projects.source.mine'),
+        },
         // Present only when the server decided this viewer may see it.
+        {
+            key: 'partner_commission_percent',
+            value:
+                props.project.partner_commission_percent &&
+                `${number(Number(props.project.partner_commission_percent))}%`,
+        },
+        ...(['commission_amount', 'net_amount'] as const).map((key) => ({
+            key,
+            value:
+                props.project[key] &&
+                `${number(Number(props.project[key]))} ${props.project.currency}`,
+        })),
         {
             key: 'internal_cost',
             value:

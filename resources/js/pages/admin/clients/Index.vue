@@ -22,7 +22,7 @@ type Row = {
     code: string;
     name: string;
     company: string | null;
-    email: string;
+    email: string | null;
     type: string;
     status: string;
 };
@@ -150,8 +150,10 @@ const selects = [
                             </template>
                         </span>
                         <span class="text-sm text-muted-foreground">
-                            <bdi>{{ client.code }}</bdi> ·
-                            <bdi>{{ client.email }}</bdi>
+                            <bdi>{{ client.code }}</bdi>
+                            <template v-if="client.email">
+                                · <bdi>{{ client.email }}</bdi>
+                            </template>
                         </span>
                     </span>
                     <span class="flex gap-2">

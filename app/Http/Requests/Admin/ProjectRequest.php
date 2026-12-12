@@ -5,6 +5,7 @@ namespace App\Http\Requests\Admin;
 use App\Enums\Permission;
 use App\Enums\Priority;
 use App\Enums\ProjectStatus;
+use App\Models\Partner;
 use App\Models\Project;
 use App\Rules\StaffAccount;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -28,9 +29,16 @@ class ProjectRequest extends FormRequest
         $link = ['nullable', 'url:http,https', 'max:255'];
         $money = ['nullable', 'decimal:0,2', 'min:0', 'max:999999999999'];
 
+        $project = $this->route('project');
+        $currentPartner = $project instanceof Project ? $project->partner_id : null;
+
         return [
             'name' => ['required', 'string', 'max:255'],
             'client_id' => ['required', Rule::exists('clients', 'id')->whereNull('deleted_at')],
+            // An archived company can stay on its projects but cannot be newly chosen.
+            'partner_id' => ['nullable', Rule::exists('partners', 'id')->where(fn ($query) => $query
+                ->where(fn ($query) => $query->whereNull('deleted_at')->orWhere('id', $currentPartner)))],
+            'partner_commission_percent' => ['nullable', 'decimal:0,2', 'between:0,100'],
             'project_category_id' => ['nullable', Rule::exists('project_categories', 'id')],
             'manager_id' => ['nullable', new StaffAccount],
             'members' => ['nullable', 'array'],
@@ -79,6 +87,40 @@ class ProjectRequest extends FormRequest
             $columns = [...$columns, 'contract_value', 'currency'];
         }
 
-        return array_intersect_key($this->validated(), array_flip($columns));
+        return [...array_intersect_key($this->validated(), array_flip($columns)), ...$this->partnerColumns($financial)];
+    }
+
+    /**
+     * Who brought the project. The percentage is typed only with the financial permission;
+     * otherwise a newly chosen company's usual percentage applies.
+     *
+     * @return array<string, mixed>
+     */
+    private function partnerColumns(bool $financial): array
+    {
+        if (! $this->has('partner_id')) {
+            return [];
+        }
+
+        $id = $this->validated('partner_id');
+
+        if ($id === null) {
+            return ['partner_id' => null, 'partner_commission_percent' => null];
+        }
+
+        if ($financial && $this->filled('partner_commission_percent')) {
+            return ['partner_id' => $id, 'partner_commission_percent' => $this->validated('partner_commission_percent')];
+        }
+
+        $project = $this->route('project');
+
+        if (! $financial && $project instanceof Project && $project->partner_id === (int) $id) {
+            return [];
+        }
+
+        return [
+            'partner_id' => $id,
+            'partner_commission_percent' => Partner::withTrashed()->where('id', $id)->firstOrFail()->default_commission_percent,
+        ];
     }
 }

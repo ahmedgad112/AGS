@@ -20,7 +20,7 @@ use Illuminate\Support\Carbon;
  * @property ClientType $type
  * @property string $name
  * @property string|null $company
- * @property string $email
+ * @property string|null $email
  * @property ClientStatus $status
  * @property ClientSource|null $source
  * @property Carbon $registered_on
