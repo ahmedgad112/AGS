@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\MilestoneController;
 use App\Http\Controllers\Admin\ProjectController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\SettingController;
+use App\Http\Controllers\Admin\TaskController;
 use App\Http\Controllers\Admin\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -108,6 +109,22 @@ Route::middleware(['auth', 'verified', 'can:'.Permission::AdminAccess->value])
                 Route::delete('{project}/milestones/{milestone}', 'destroy')->name('milestones.destroy');
             });
         });
+
+        Route::controller(TaskController::class)->middleware('can:'.Permission::ProjectsView->value)
+            ->prefix('tasks')->name('tasks.')->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::get('create', 'create')->name('create');
+                Route::post('/', 'store')->name('store');
+                Route::get('{task}', 'show')->name('show');
+                Route::get('{task}/edit', 'edit')->name('edit');
+                Route::put('{task}', 'update')->name('update');
+                Route::delete('{task}', 'destroy')->name('destroy');
+                Route::patch('{task}/move', 'move')->name('move');
+                Route::post('{task}/comments', 'comment')->name('comments.store');
+                Route::post('{task}/time', 'logTime')->name('time.store');
+                Route::post('{task}/files', 'storeFile')->name('files.store');
+                Route::get('{task}/files/{attachment}', 'downloadFile')->name('files.download');
+            });
 
         Route::get('settings', [SettingController::class, 'edit'])
             ->middleware('can:'.Permission::SettingsView->value)->name('settings.edit');

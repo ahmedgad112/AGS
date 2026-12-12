@@ -13,6 +13,7 @@ use App\Models\Attachment;
 use App\Models\AuditLog;
 use App\Models\Client;
 use App\Models\ClientCommunication;
+use App\Models\Project;
 use App\Services\AttachmentService;
 use App\Services\AvatarService;
 use App\Services\ClientService;
@@ -105,7 +106,7 @@ class ClientController extends Controller
         return $this->saved($client);
     }
 
-    public function show(int $client): Response
+    public function show(Request $request, int $client): Response
     {
         $client = Client::withTrashed()->with(['user', 'attachments'])->findOrFail($client);
 
@@ -125,6 +126,13 @@ class ClientController extends Controller
                     'summary' => $item->summary,
                     'occurred_at' => $item->occurred_at->toIso8601String(),
                     'user' => $item->user?->name,
+                ]),
+            'projects' => Project::visibleTo($request->user())->where('client_id', $client->id)->latest('id')->get()
+                ->map(fn (Project $project): array => [
+                    'id' => $project->id,
+                    'name' => $project->name,
+                    'status' => $project->status->value,
+                    'progress' => $project->progress,
                 ]),
             'communicationTypes' => array_column(CommunicationType::cases(), 'value'),
             'activity' => AuditLog::with('user:id,name')

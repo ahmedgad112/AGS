@@ -4,11 +4,15 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\EmploymentType;
 use App\Enums\Permission;
+use App\Enums\TaskStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\EmployeeRequest;
 use App\Models\Department;
 use App\Models\Employee;
+use App\Models\Project;
 use App\Models\Role;
+use App\Models\Task;
+use App\Models\TimeEntry;
 use App\Services\AvatarService;
 use App\Services\EmployeeService;
 use Illuminate\Http\RedirectResponse;
@@ -58,7 +62,25 @@ class EmployeeController extends Controller
         return Inertia::render('admin/employees/Show', [
             'employee' => $this->details($employee, $request),
             'canManage' => $request->user()->covers($employee->user),
+            'workload' => $this->workload($employee->user_id),
         ]);
+    }
+
+    /** @return array<string, int|string> */
+    private function workload(int $userId): array
+    {
+        $assigned = fn () => Task::whereHas('assignees', fn ($query) => $query->whereKey($userId))->whereHas('project');
+
+        return [
+            'projects' => Project::where(fn ($query) => $query
+                ->where('manager_id', $userId)
+                ->orWhereHas('members', fn ($query) => $query->whereKey($userId)))->count(),
+            'tasks' => $assigned()->count(),
+            'completed' => $assigned()->where('status', TaskStatus::Completed)->count(),
+            'pending' => $assigned()->where('status', '!=', TaskStatus::Completed)->count(),
+            'overdue' => $assigned()->overdue()->count(),
+            'hours' => number_format((float) TimeEntry::where('user_id', $userId)->sum('hours'), 2, '.', ''),
+        ];
     }
 
     public function edit(Request $request, Employee $employee): Response

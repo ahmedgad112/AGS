@@ -87,6 +87,13 @@ return [
         'task_subject' => 'A task was assigned to you',
         'task_line' => 'You were assigned the task :title.',
     ],
+    'tasks' => [
+        'saved' => 'Task saved.',
+        'deleted' => 'Task deleted.',
+        'waiting_on_dependencies' => 'Finish the tasks this one depends on first.',
+        'cycle' => 'These dependencies would form a loop.',
+        'has_subtasks' => 'A task with subtasks cannot become a subtask.',
+    ],
     'settings' => ['updated' => 'Settings saved.'],
     'profile' => ['updated' => 'Profile updated.', 'password' => 'Password updated.'],
 ];
