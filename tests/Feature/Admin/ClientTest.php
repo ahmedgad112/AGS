@@ -185,3 +185,15 @@ test('a client with a portal account keeps an email', function () {
 
     $this->put(route('admin.clients.update', $client), clientPayload(['email' => '']))->assertSessionHasErrors('email');
 });
+
+test('only type, status, source, name and phone are required', function () {
+    $this->actingAs($this->admin)->post(route('admin.clients.store'), [])
+        ->assertSessionHasErrors(['type', 'status', 'source', 'name', 'phone'])
+        ->assertSessionDoesntHaveErrors(['company', 'email', 'registered_on']);
+
+    $this->post(route('admin.clients.store'), [
+        'type' => 'company', 'status' => 'active', 'source' => 'direct', 'name' => 'Ali', 'phone' => '0100',
+    ])->assertSessionHasNoErrors();
+
+    expect(Client::latest('id')->first()->registered_on->toDateString())->toBe(now()->toDateString());
+});

@@ -17,6 +17,12 @@ class ClientRequest extends FormRequest
     {
         // No email is stored as null, so it never collides with another client's blank one.
         $this->merge(['email' => $this->filled('email') ? Str::lower((string) $this->input('email')) : null]);
+
+        // The registration date is optional to type: it keeps the current one, or is today.
+        if (! $this->filled('registered_on')) {
+            $client = $this->route('client');
+            $this->merge(['registered_on' => ($client instanceof Client ? $client->registered_on : now())->toDateString()]);
+        }
     }
 
     /** @return array<string, ValidationRule|array<mixed>|string> */
@@ -34,14 +40,14 @@ class ClientRequest extends FormRequest
             'company' => $text,
             // Archived clients keep their email: restore the record instead of duplicating it.
             'email' => [$hasAccount ? 'required' : 'nullable', 'email', 'max:255', Rule::unique(Client::class)->ignore($this->route('client'))],
-            'phone' => ['nullable', 'string', 'max:40'],
+            'phone' => ['required', 'string', 'max:40'],
             'whatsapp' => ['nullable', 'string', 'max:40'],
             'country' => $short,
             'city' => $short,
             'address' => $text,
             'tax_number' => $short,
             'commercial_number' => $short,
-            'source' => ['nullable', Rule::enum(ClientSource::class)],
+            'source' => ['required', Rule::enum(ClientSource::class)],
             'registered_on' => ['required', 'date'],
             'notes' => ['nullable', 'string', 'max:10000'],
             'status' => ['required', Rule::enum(ClientStatus::class)],

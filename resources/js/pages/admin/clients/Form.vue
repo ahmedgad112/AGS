@@ -33,7 +33,7 @@ const textFields = [
 const selects = [
     { name: 'type', group: 'types', optional: false },
     { name: 'status', group: 'statuses', optional: false },
-    { name: 'source', group: 'sources', optional: true },
+    { name: 'source', group: 'sources', optional: true }, // starts unchosen
 ] as const;
 
 const initial: Record<string, any> = {
@@ -94,6 +94,7 @@ const submit = () => {
             <select
                 :id="select.name"
                 v-model="form[select.name]"
+                required
                 class="h-9 rounded-md border bg-background px-3 text-sm"
             >
                 <option v-if="select.optional" value="">
@@ -120,7 +121,7 @@ const submit = () => {
                 :id="field.name"
                 v-model="form[field.name]"
                 :type="field.type"
-                :required="field.name === 'name'"
+                :required="['name', 'phone'].includes(field.name)"
             />
         </FormField>
 
