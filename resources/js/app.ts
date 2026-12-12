@@ -12,7 +12,6 @@ void createInertiaApp({
     title: (title) => (title ? `${title} - ${appName}` : appName),
     layout: (name) => {
         switch (true) {
-            case name === 'Welcome':
             case name === 'ErrorPage':
                 return null;
             case name.startsWith('auth/'):

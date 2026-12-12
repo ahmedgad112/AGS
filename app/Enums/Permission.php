@@ -16,6 +16,13 @@ enum Permission: string
     case SettingsView = 'settings.view';
     case SettingsUpdate = 'settings.update';
     case AuditView = 'audit.view';
+    case ContentView = 'content.view';
+    case ContentCreate = 'content.create';
+    case ContentUpdate = 'content.update';
+    case ContentPublish = 'content.publish';
+    case ContentDelete = 'content.delete';
+    case LeadsView = 'leads.view';
+    case LeadsUpdate = 'leads.update';
 
     /** @return list<string> */
     public static function values(): array

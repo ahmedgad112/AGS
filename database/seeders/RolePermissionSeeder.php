@@ -12,8 +12,8 @@ use Spatie\Permission\PermissionRegistrar;
 class RolePermissionSeeder extends Seeder
 {
     /**
-     * Create missing permissions and default roles. Safe to run again: roles that
-     * already exist keep the permissions an administrator gave them.
+     * Create missing permissions and default roles. Safe to run again: roles keep what an
+     * administrator gave them, and the Admin role also receives any new permission.
      */
     public function run(): void
     {
@@ -28,10 +28,14 @@ class RolePermissionSeeder extends Seeder
 
             if ($role->wasRecentlyCreated) {
                 $role->givePermissionTo(match ($name) {
-                    RoleName::Admin => Permission::values(),
-                    RoleName::Client, RoleName::SuperAdmin => [],
+                    RoleName::Admin, RoleName::Client, RoleName::SuperAdmin => [],
                     default => [Permission::AdminAccess->value],
                 });
+            }
+
+            // The Admin role always gains permissions added by later releases.
+            if ($name === RoleName::Admin) {
+                $role->givePermissionTo(Permission::values());
             }
         }
     }

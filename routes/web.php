@@ -5,7 +5,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
-Route::inertia('/', 'Welcome')->name('home');
+require __DIR__.'/site.php';
 
 Route::patch('preferences', PreferenceController::class)->name('preferences.update');
 

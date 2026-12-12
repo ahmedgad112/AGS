@@ -36,6 +36,20 @@
         @fonts
 
         @vite(['resources/css/app.css', 'resources/js/app.ts', "resources/js/pages/{$page['component']}.vue"])
+        @php($seo = $page['props']['seo'] ?? null)
+        @if ($seo)
+            @php($seoTitle = $seo['title'] ?: ($page['props']['company']['name'] ?? config('app.name')))
+            @if ($seo['description'])
+                <meta name="description" content="{{ $seo['description'] }}">
+                <meta property="og:description" content="{{ $seo['description'] }}">
+            @endif
+            <meta property="og:title" content="{{ $seoTitle }}">
+            <meta property="og:type" content="website">
+            @if ($seo['image'])
+                <meta property="og:image" content="{{ url($seo['image']) }}">
+            @endif
+        @endif
+
         <x-inertia::head>
             <title>{{ config('app.name', 'Laravel') }}</title>
         </x-inertia::head>
