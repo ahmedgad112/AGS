@@ -18,6 +18,7 @@ type Row = {
     email: string;
     is_active: boolean;
     roles: string[];
+    can_edit: boolean;
 };
 
 const props = defineProps<{
@@ -130,7 +131,7 @@ const applySearch = useDebounceFn(() => {
                         </td>
                         <td class="p-3 text-end">
                             <Button
-                                v-if="can('users.update')"
+                                v-if="can('users.update') && user.can_edit"
                                 variant="ghost"
                                 size="icon"
                                 as-child

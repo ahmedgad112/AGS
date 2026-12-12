@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import DeleteButton from '@/components/DeleteButton.vue';
 import { Head, router } from '@inertiajs/vue3';
 import DataPagination from '@/components/DataPagination.vue';
 import EmptyState from '@/components/EmptyState.vue';
@@ -6,7 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useCan } from '@/composables/useCan';
 import { useFormat } from '@/composables/useFormat';
-import { index, update } from '@/routes/admin/messages';
+import { destroy, index, update } from '@/routes/admin/messages';
 import type { Paginated } from '@/types';
 
 defineProps<{
@@ -60,6 +61,11 @@ const markRead = (id: number) =>
                     >
                         {{ dateTime(item.created_at) }}
                     </time>
+                    <DeleteButton
+                        v-if="can('leads.delete')"
+                        :url="destroy.url(item.id)"
+                        :name="item.subject"
+                    />
                 </p>
                 <p class="text-sm text-muted-foreground">
                     {{ item.name }} · <bdi>{{ item.email }}</bdi>

@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import DeleteButton from '@/components/DeleteButton.vue';
+import { destroy as destroyCommunication } from '@/routes/admin/clients/communications';
+import { destroy as destroyDocument } from '@/routes/admin/clients/documents';
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import { Archive, Download, Pencil, RotateCcw, Send } from '@lucide/vue';
 import { computed, ref } from 'vue';
@@ -255,6 +258,16 @@ const bringBack = () => router.put(restore.url(props.client.id));
                     >
                         <Download class="size-4" /><bdi>{{ file.name }}</bdi>
                     </a>
+                    <DeleteButton
+                        v-if="can('clients.update')"
+                        :url="
+                            destroyDocument.url({
+                                client: client.id,
+                                attachment: file.id,
+                            })
+                        "
+                        :name="file.name"
+                    />
                 </li>
             </ul>
             <p v-else class="text-sm text-muted-foreground">
@@ -330,7 +343,21 @@ const bringBack = () => router.put(restore.url(props.client.id));
                 </Button>
             </form>
             <ul v-if="communications.length" class="divide-y">
-                <li v-for="item in communications" :key="item.id" class="py-3">
+                <li
+                    v-for="item in communications"
+                    :key="item.id"
+                    class="relative py-3 pe-10"
+                >
+                    <DeleteButton
+                        v-if="can('clients.update')"
+                        class="absolute end-0 top-2"
+                        :url="
+                            destroyCommunication.url({
+                                client: client.id,
+                                communication: item.id,
+                            })
+                        "
+                    />
                     <p class="text-sm text-muted-foreground">
                         {{ $t(`clients.communication_types.${item.type}`) }} ·
                         {{ dateTime(item.occurred_at) }}

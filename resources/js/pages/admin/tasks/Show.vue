@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import DeleteButton from '@/components/DeleteButton.vue';
+import { destroy as destroyComment } from '@/routes/admin/tasks/comments';
+import { destroy as destroyFile } from '@/routes/admin/tasks/files';
+import { destroy as destroyTime } from '@/routes/admin/tasks/time';
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import { Download, Pencil, Trash2 } from '@lucide/vue';
 import { ref } from 'vue';
@@ -31,6 +35,7 @@ const props = defineProps<{
         body: string;
         user: string | null;
         created_at: string;
+        can_delete: boolean;
     }[];
     entries: {
         id: number;
@@ -38,6 +43,7 @@ const props = defineProps<{
         worked_on: string;
         note: string | null;
         user: string | null;
+        can_delete: boolean;
     }[];
     files: { id: number; name: string }[];
 }>();
@@ -271,6 +277,12 @@ const remove = () => router.delete(destroy.url(props.task.id));
                     <bdi>{{ entry.hours }}</bdi> · {{ entry.user }} ·
                     {{ date(entry.worked_on) }}
                     <template v-if="entry.note">· {{ entry.note }}</template>
+                    <DeleteButton
+                        v-if="entry.can_delete"
+                        :url="
+                            destroyTime.url({ task: task.id, entry: entry.id })
+                        "
+                    />
                 </li>
             </ul>
         </section>
@@ -287,6 +299,16 @@ const remove = () => router.delete(destroy.url(props.task.id));
                     >
                         <Download class="size-4" /><bdi>{{ file.name }}</bdi>
                     </a>
+                    <DeleteButton
+                        v-if="abilities.work"
+                        :url="
+                            destroyFile.url({
+                                task: task.id,
+                                attachment: file.id,
+                            })
+                        "
+                        :name="file.name"
+                    />
                 </li>
             </ul>
             <form
@@ -315,7 +337,18 @@ const remove = () => router.delete(destroy.url(props.task.id));
 
         <section class="space-y-3 rounded-lg border p-5">
             <h2 class="font-medium">{{ $t('tasks.comments') }}</h2>
-            <article v-for="item in comments" :key="item.id">
+            <article
+                v-for="item in comments"
+                :key="item.id"
+                class="relative pe-10"
+            >
+                <DeleteButton
+                    v-if="item.can_delete"
+                    class="absolute end-0 top-0"
+                    :url="
+                        destroyComment.url({ task: task.id, comment: item.id })
+                    "
+                />
                 <p class="text-sm text-muted-foreground">
                     {{ item.user }} · {{ dateTime(item.created_at) }}
                 </p>

@@ -1,6 +1,12 @@
 <script setup lang="ts">
+import DeleteButton from '@/components/DeleteButton.vue';
+import { destroy as destroyFile } from '@/routes/admin/projects/files';
+import {
+    destroy as destroyUpdate,
+    update as saveUpdateRoute,
+} from '@/routes/admin/projects/updates';
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
-import { Archive, Download, Pencil, Plus, Trash2 } from '@lucide/vue';
+import { Archive, Download, Pencil, Plus } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import InputError from '@/components/InputError.vue';
@@ -203,18 +209,42 @@ const saveMilestone = () => {
     }
 };
 
-const removeMilestone = (id: number) =>
-    router.delete(
-        destroyMilestone.url({ project: props.project.id, milestone: id }),
-        { preserveScroll: true },
-    );
-
 const note = useForm({ title: '', body: '', client_visible: false });
-const postUpdate = () =>
-    note.post(storeUpdate.url(props.project.id), {
-        preserveScroll: true,
-        onSuccess: () => note.reset(),
-    });
+const editingUpdate = ref<number | null>(null);
+
+const stopEditingUpdate = () => {
+    editingUpdate.value = null;
+    note.reset();
+    note.clearErrors();
+};
+
+const editUpdate = (item: {
+    id: number;
+    title: string;
+    body: string;
+    client_visible: boolean;
+}) => {
+    editingUpdate.value = item.id;
+    note.title = item.title;
+    note.body = item.body;
+    note.client_visible = item.client_visible;
+};
+
+const postUpdate = () => {
+    const options = { preserveScroll: true, onSuccess: stopEditingUpdate };
+
+    if (editingUpdate.value === null) {
+        note.post(storeUpdate.url(props.project.id), options);
+    } else {
+        note.put(
+            saveUpdateRoute.url({
+                project: props.project.id,
+                update: editingUpdate.value,
+            }),
+            options,
+        );
+    }
+};
 
 const upload = useForm<{ file: File | null; client_visible: boolean }>({
     file: null,
@@ -427,14 +457,15 @@ const publish = () => router.post(portfolio.url(props.project.id));
                         >
                             <Pencil class="size-4" />
                         </Button>
-                        <Button
-                            variant="ghost"
-                            size="icon"
-                            :aria-label="$t('common.delete')"
-                            @click="removeMilestone(item.id)"
-                        >
-                            <Trash2 class="size-4" />
-                        </Button>
+                        <DeleteButton
+                            :url="
+                                destroyMilestone.url({
+                                    project: project.id,
+                                    milestone: item.id,
+                                })
+                            "
+                            :name="item.title"
+                        />
                     </div>
                 </li>
             </ul>
@@ -578,7 +609,20 @@ const publish = () => router.post(portfolio.url(props.project.id));
                     variant="outline"
                     class="justify-self-start"
                 >
-                    {{ $t('projects.post_update') }}
+                    {{
+                        editingUpdate === null
+                            ? $t('projects.post_update')
+                            : $t('common.save')
+                    }}
+                </Button>
+                <Button
+                    v-if="editingUpdate !== null"
+                    type="button"
+                    variant="ghost"
+                    class="justify-self-start"
+                    @click="stopEditingUpdate"
+                >
+                    {{ $t('common.cancel') }}
                 </Button>
             </form>
 
@@ -587,6 +631,25 @@ const publish = () => router.post(portfolio.url(props.project.id));
                 :key="item.id"
                 class="rounded-lg border p-5"
             >
+                <div v-if="abilities.update" class="float-end flex">
+                    <Button
+                        variant="ghost"
+                        size="icon"
+                        :aria-label="$t('common.edit')"
+                        @click="editUpdate(item)"
+                    >
+                        <Pencil class="size-4" />
+                    </Button>
+                    <DeleteButton
+                        :url="
+                            destroyUpdate.url({
+                                project: project.id,
+                                update: item.id,
+                            })
+                        "
+                        :name="item.title"
+                    />
+                </div>
                 <h2 class="font-medium">{{ item.title }}</h2>
                 <p class="text-sm text-muted-foreground">
                     {{ item.user }} · {{ dateTime(item.created_at) }}
@@ -629,6 +692,16 @@ const publish = () => router.post(portfolio.url(props.project.id));
                     >
                         <Download class="size-4" /><bdi>{{ file.name }}</bdi>
                     </a>
+                    <DeleteButton
+                        v-if="abilities.update"
+                        :url="
+                            destroyFile.url({
+                                project: project.id,
+                                attachment: file.id,
+                            })
+                        "
+                        :name="file.name"
+                    />
                 </li>
             </ul>
             <p v-if="!files.length" class="text-sm text-muted-foreground">

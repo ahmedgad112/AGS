@@ -1,6 +1,7 @@
 <script setup lang="ts">
+import PermissionGrid from '@/components/PermissionGrid.vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
@@ -16,8 +17,12 @@ const props = defineProps<{
         email: string;
         is_active: boolean;
         roles: string[];
+        permissions: string[];
     } | null;
     roles: string[];
+    permissions: string[];
+    rolePermissions: Record<string, string[]>;
+    requires: Record<string, string[]>;
 }>();
 
 defineOptions({
@@ -29,7 +34,12 @@ const form = useForm({
     email: props.user?.email ?? '',
     roles: [...(props.user?.roles ?? [])],
     is_active: props.user?.is_active ?? true,
+    permissions: [...(props.user?.permissions ?? [])],
 });
+
+const inherited = computed(() =>
+    form.roles.flatMap((role) => props.rolePermissions[role] ?? []),
+);
 
 const confirming = ref(false);
 
@@ -115,6 +125,22 @@ const submit = () => {
             </div>
             <InputError :message="form.errors.roles" />
         </fieldset>
+
+        <div v-if="!form.roles.includes('Client')" class="grid gap-2">
+            <p class="text-sm font-medium">
+                {{ $t('users.extra_permissions') }}
+            </p>
+            <p class="text-xs text-muted-foreground">
+                {{ $t('users.extra_hint') }}
+            </p>
+            <PermissionGrid
+                v-model="form.permissions"
+                :permissions="permissions"
+                :inherited="inherited"
+                :requires="requires"
+            />
+            <InputError :message="form.errors.permissions" />
+        </div>
 
         <div class="grid gap-1">
             <Label class="flex items-center gap-2">

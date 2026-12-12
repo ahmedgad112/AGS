@@ -23,7 +23,9 @@
         "dark": "داكن",
         "system": "حسب الجهاز",
         "toggle_theme": "التبديل بين المظهر الفاتح والداكن",
-        "home": "الرئيسية"
+        "home": "الرئيسية",
+        "delete_title": "تأكيد الحذف",
+        "delete_description": "لا يمكن التراجع عن الحذف. {name}"
     },
     "nav": {
         "dashboard": "لوحة التحكم",
@@ -165,7 +167,9 @@
         "empty": "لا يوجد مستخدمون",
         "empty_hint": "جرّب بحثاً مختلفاً.",
         "deactivate_title": "تعطيل هذا الحساب؟",
-        "deactivate_description": "سيتم تسجيل خروج المستخدم ولن يدخل حتى يُعاد تفعيله."
+        "deactivate_description": "سيتم تسجيل خروج المستخدم ولن يدخل حتى يُعاد تفعيله.",
+        "extra_permissions": "صلاحيات إضافية لهذا المستخدم",
+        "extra_hint": "الصلاحيات المقفولة جاية من الدور. لو عايز تشيل صلاحية من شخص واحد، اديله دور مختلف."
     },
     "roles": {
         "title": "الأدوار والصلاحيات",
@@ -218,7 +222,11 @@
             "view_all": "رؤية كل المشاريع",
             "manage_progress": "تحديد الإنجاز يدوياً",
             "manage": "إدارة"
-        }
+        },
+        "select_all": "تحديد الكل",
+        "clear_all": "إلغاء التحديد",
+        "whole_group": "الكل",
+        "from_role": "من الدور"
     },
     "settings": {
         "title": "إعدادات الشركة",
@@ -265,7 +273,18 @@
             "roles_changed": "تغيير الأدوار",
             "permissions_changed": "تغيير الصلاحيات",
             "salary_changed": "تغيير الراتب",
-            "progress_override": "تحديد الإنجاز يدوياً"
+            "progress_override": "تحديد الإنجاز يدوياً",
+            "visited": "فتح صفحة",
+            "action": "إجراء",
+            "downloaded": "تحميل",
+            "login": "تسجيل دخول",
+            "logout": "تسجيل خروج",
+            "login_failed": "محاولة دخول فاشلة",
+            "lockout": "إيقاف مؤقت للمحاولات",
+            "password_reset": "تغيير كلمة المرور",
+            "members_changed": "تغيير الفريق",
+            "technologies_changed": "تغيير التقنيات",
+            "assignees_changed": "تغيير المسؤولين"
         },
         "subjects": {
             "User": "مستخدم",
@@ -288,7 +307,26 @@
             "Department": "قسم",
             "Project": "مشروع",
             "Task": "مهمة",
-            "ProjectMilestone": "مرحلة"
+            "ProjectMilestone": "مرحلة",
+            "Activity": "نشاط",
+            "ContactMessage": "رسالة",
+            "Attachment": "ملف",
+            "TaskComment": "تعليق",
+            "TimeEntry": "تسجيل وقت",
+            "ClientCommunication": "تواصل",
+            "ProjectUpdate": "تحديث مشروع"
+        },
+        "all_kinds": "كل العمليات",
+        "all_users": "كل المستخدمين",
+        "from": "من",
+        "to": "إلى",
+        "search": "ابحث في الرابط أو القيمة أو IP",
+        "kinds": {
+            "changes": "تغييرات البيانات",
+            "visits": "فتح الصفحات",
+            "actions": "الإجراءات",
+            "sign_ins": "الدخول والخروج",
+            "downloads": "التحميلات"
         }
     },
     "dashboard": {
@@ -678,7 +716,8 @@
             "milestone_title": "عنوان المرحلة",
             "update_title": "عنوان التحديث",
             "update_body": "ماذا حدث؟"
-        }
+        },
+        "show_archived": "عرض المؤرشفة"
     },
     "tasks": {
         "title": "المهام",

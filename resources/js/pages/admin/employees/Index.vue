@@ -1,8 +1,9 @@
 <script setup lang="ts">
+import DeleteButton from '@/components/DeleteButton.vue';
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
-import { Plus, Trash2 } from '@lucide/vue';
+import { Pencil, Plus } from '@lucide/vue';
 import { useDebounceFn } from '@vueuse/core';
-import { reactive } from 'vue';
+import { reactive, ref } from 'vue';
 import DataPagination from '@/components/DataPagination.vue';
 import EmptyState from '@/components/EmptyState.vue';
 import InputError from '@/components/InputError.vue';
@@ -10,7 +11,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useCan } from '@/composables/useCan';
-import { destroy, store } from '@/routes/admin/departments';
+import { destroy, store, update } from '@/routes/admin/departments';
 import { create, index, show } from '@/routes/admin/employees';
 import type { Paginated } from '@/types';
 
@@ -27,7 +28,12 @@ type Row = {
 const props = defineProps<{
     employees: Paginated<Row>;
     filters: { search: string; department: number | '' };
-    departments: { id: number; name: string }[];
+    departments: {
+        id: number;
+        name: string;
+        name_en: string;
+        name_ar: string;
+    }[];
 }>();
 
 defineOptions({
@@ -50,14 +56,29 @@ const apply = () =>
 
 const applySoon = useDebounceFn(apply, 300);
 
-const addDepartment = () =>
-    department.post(store.url(), {
-        preserveScroll: true,
-        onSuccess: () => department.reset(),
-    });
+const editing = ref<number | null>(null);
 
-const removeDepartment = (id: number) =>
-    router.delete(destroy.url(id), { preserveScroll: true });
+const stopEditing = () => {
+    editing.value = null;
+    department.reset();
+    department.clearErrors();
+};
+
+const rename = (item: { id: number; name_en: string; name_ar: string }) => {
+    editing.value = item.id;
+    department.name_en = item.name_en;
+    department.name_ar = item.name_ar;
+};
+
+const saveDepartment = () => {
+    const options = { preserveScroll: true, onSuccess: stopEditing };
+
+    if (editing.value === null) {
+        department.post(store.url(), options);
+    } else {
+        department.put(update.url(editing.value), options);
+    }
+};
 </script>
 
 <template>
@@ -152,14 +173,18 @@ const removeDepartment = (id: number) =>
                     <Button
                         variant="ghost"
                         size="icon"
-                        :aria-label="$t('common.delete')"
-                        @click="removeDepartment(item.id)"
+                        :aria-label="$t('common.edit')"
+                        @click="rename(item)"
                     >
-                        <Trash2 class="size-4" />
+                        <Pencil class="size-4" />
                     </Button>
+                    <DeleteButton
+                        :url="destroy.url(item.id)"
+                        :name="item.name"
+                    />
                 </li>
             </ul>
-            <form class="flex flex-wrap gap-2" @submit.prevent="addDepartment">
+            <form class="flex flex-wrap gap-2" @submit.prevent="saveDepartment">
                 <Input
                     v-model="department.name_en"
                     dir="ltr"
@@ -175,7 +200,19 @@ const removeDepartment = (id: number) =>
                     :placeholder="$t('employees.fields.name_ar')"
                 />
                 <Button type="submit" variant="outline">
-                    {{ $t('employees.add_department') }}
+                    {{
+                        editing === null
+                            ? $t('employees.add_department')
+                            : $t('common.save')
+                    }}
+                </Button>
+                <Button
+                    v-if="editing !== null"
+                    type="button"
+                    variant="ghost"
+                    @click="stopEditing"
+                >
+                    {{ $t('common.cancel') }}
                 </Button>
                 <InputError
                     class="w-full"

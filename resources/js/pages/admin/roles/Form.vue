@@ -1,9 +1,8 @@
 <script setup lang="ts">
+import PermissionGrid from '@/components/PermissionGrid.vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
-import { computed } from 'vue';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { index, store, update } from '@/routes/admin/roles';
@@ -26,23 +25,6 @@ const form = useForm({
     name: props.role?.name ?? '',
     permissions: [...(props.role?.permissions ?? [])],
 });
-
-const groups = computed(() => {
-    const result: Record<string, { name: string; ability: string }[]> = {};
-
-    for (const name of props.permissions) {
-        const [resource, ability] = name.split('.');
-        (result[resource] ??= []).push({ name, ability });
-    }
-
-    return result;
-});
-
-const toggle = (permission: string, checked: boolean) => {
-    form.permissions = checked
-        ? [...form.permissions, permission]
-        : form.permissions.filter((name) => name !== permission);
-};
 
 const submit = () => {
     if (props.role) {
@@ -77,30 +59,10 @@ const submit = () => {
 
         <div class="grid gap-4">
             <p class="text-sm font-medium">{{ $t('roles.permissions') }}</p>
-            <fieldset
-                v-for="(items, resource) in groups"
-                :key="resource"
-                class="rounded-lg border p-4"
-            >
-                <legend class="px-1 text-sm font-medium">
-                    {{ $t(`permissions.groups.${resource}`) }}
-                </legend>
-                <div class="flex flex-wrap gap-4">
-                    <Label
-                        v-for="item in items"
-                        :key="item.name"
-                        class="flex items-center gap-2 font-normal"
-                    >
-                        <Checkbox
-                            :model-value="form.permissions.includes(item.name)"
-                            @update:model-value="
-                                (value) => toggle(item.name, value === true)
-                            "
-                        />
-                        {{ $t(`permissions.abilities.${item.ability}`) }}
-                    </Label>
-                </div>
-            </fieldset>
+            <PermissionGrid
+                v-model="form.permissions"
+                :permissions="permissions"
+            />
             <InputError :message="form.errors.permissions" />
         </div>
 

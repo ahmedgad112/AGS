@@ -23,7 +23,9 @@
         "dark": "Dark",
         "system": "System",
         "toggle_theme": "Toggle light or dark theme",
-        "home": "Home"
+        "home": "Home",
+        "delete_title": "Delete this?",
+        "delete_description": "This cannot be undone. {name}"
     },
     "nav": {
         "dashboard": "Dashboard",
@@ -165,7 +167,9 @@
         "empty": "No users found",
         "empty_hint": "Try a different search.",
         "deactivate_title": "Deactivate this account?",
-        "deactivate_description": "The user is signed out and cannot sign in again until reactivated."
+        "deactivate_description": "The user is signed out and cannot sign in again until reactivated.",
+        "extra_permissions": "Extra permissions for this person",
+        "extra_hint": "Ticked and locked ones come from the roles. To take one away from a single person, give them a different role."
     },
     "roles": {
         "title": "Roles and permissions",
@@ -218,7 +222,11 @@
             "view_all": "See all projects",
             "manage_progress": "Set progress by hand",
             "manage": "Manage"
-        }
+        },
+        "select_all": "Select everything",
+        "clear_all": "Clear",
+        "whole_group": "All",
+        "from_role": "from role"
     },
     "settings": {
         "title": "Company settings",
@@ -265,7 +273,18 @@
             "roles_changed": "Roles changed",
             "permissions_changed": "Permissions changed",
             "salary_changed": "Salary changed",
-            "progress_override": "Progress set by hand"
+            "progress_override": "Progress set by hand",
+            "visited": "Opened",
+            "action": "Action",
+            "downloaded": "Downloaded",
+            "login": "Signed in",
+            "logout": "Signed out",
+            "login_failed": "Failed sign-in",
+            "lockout": "Locked out",
+            "password_reset": "Password reset",
+            "members_changed": "Team changed",
+            "technologies_changed": "Technologies changed",
+            "assignees_changed": "Assignees changed"
         },
         "subjects": {
             "User": "User",
@@ -288,7 +307,26 @@
             "Department": "Department",
             "Project": "Project",
             "Task": "Task",
-            "ProjectMilestone": "Milestone"
+            "ProjectMilestone": "Milestone",
+            "Activity": "Activity",
+            "ContactMessage": "Message",
+            "Attachment": "File",
+            "TaskComment": "Comment",
+            "TimeEntry": "Time entry",
+            "ClientCommunication": "Communication",
+            "ProjectUpdate": "Project update"
+        },
+        "all_kinds": "Everything",
+        "all_users": "All users",
+        "from": "From",
+        "to": "To",
+        "search": "Search address, value or IP",
+        "kinds": {
+            "changes": "Data changes",
+            "visits": "Page visits",
+            "actions": "Actions",
+            "sign_ins": "Sign-ins",
+            "downloads": "Downloads"
         }
     },
     "dashboard": {
@@ -678,7 +716,8 @@
             "milestone_title": "Milestone title",
             "update_title": "Update title",
             "update_body": "What happened?"
-        }
+        },
+        "show_archived": "Show archived"
     },
     "tasks": {
         "title": "Tasks",

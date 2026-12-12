@@ -1,11 +1,12 @@
 <script setup lang="ts">
+import DeleteButton from '@/components/DeleteButton.vue';
 import { Head, router } from '@inertiajs/vue3';
 import { Download } from '@lucide/vue';
 import { computed } from 'vue';
 import { useCan } from '@/composables/useCan';
 import { useFormat } from '@/composables/useFormat';
 import { download } from '@/routes/admin/attachments';
-import { index, update } from '@/routes/admin/leads';
+import { destroy, index, update } from '@/routes/admin/leads';
 
 const props = defineProps<{
     lead: Record<string, any> & {
@@ -72,6 +73,11 @@ const changeStatus = (event: Event) =>
                     {{ $t(`leads.statuses.${status}`) }}
                 </option>
             </select>
+            <DeleteButton
+                v-if="can('leads.delete')"
+                :url="destroy.url(lead.id)"
+                :name="lead.name"
+            />
         </div>
 
         <dl class="grid gap-4 rounded-lg border p-5 sm:grid-cols-2">

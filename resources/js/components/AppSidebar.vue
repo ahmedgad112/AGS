@@ -206,7 +206,7 @@ const groups = computed<NavGroup[]>(() => {
 
         <!-- The icon rail scrolls too, so nothing is cut off on short screens. -->
         <SidebarContent
-            class="gap-3 [scrollbar-width:thin] group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:overflow-y-auto"
+            class="[scrollbar-width:thin] gap-3 group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:overflow-y-auto"
         >
             <NavMain :groups="groups" />
         </SidebarContent>

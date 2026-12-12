@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useCan } from '@/composables/useCan';
 import { useFormat } from '@/composables/useFormat';
-import { create, index, show } from '@/routes/admin/projects';
+import { create, index, restore, show } from '@/routes/admin/projects';
 import type { Paginated } from '@/types';
 
 type Row = {
@@ -28,7 +28,12 @@ type Row = {
 const props = defineProps<{
     projects: Paginated<Row>;
     statuses: string[];
-    filters: { search: string; status: string; overdue: boolean };
+    filters: {
+        search: string;
+        status: string;
+        overdue: boolean;
+        archived: boolean;
+    };
 }>();
 
 defineOptions({
@@ -46,6 +51,7 @@ const apply = () =>
             ...(filters.search ? { search: filters.search } : {}),
             ...(filters.status ? { status: filters.status } : {}),
             ...(filters.overdue ? { overdue: '1' } : {}),
+            ...(filters.archived ? { archived: '1' } : {}),
         },
         { preserveState: true, replace: true },
     );
@@ -96,11 +102,42 @@ const applySoon = useDebounceFn(apply, 300);
                 />
                 {{ $t('projects.overdue_only') }}
             </label>
+            <label
+                v-if="can('projects.delete')"
+                class="flex items-center gap-2 text-sm"
+            >
+                <input
+                    v-model="filters.archived"
+                    type="checkbox"
+                    @change="apply"
+                />
+                {{ $t('projects.show_archived') }}
+            </label>
         </div>
 
         <ul v-if="projects.data.length" class="divide-y rounded-lg border">
             <li v-for="project in projects.data" :key="project.id">
+                <div
+                    v-if="filters.archived"
+                    class="flex flex-wrap items-center justify-between gap-3 p-4"
+                >
+                    <span
+                        ><span class="font-medium">{{
+                            project.name
+                        }}</span> <bdi class="text-sm text-muted-foreground">{{
+                            project.code
+                        }}</bdi></span
+                    >
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        @click="router.put(restore.url(project.id))"
+                    >
+                        {{ $t('clients.restore') }}
+                    </Button>
+                </div>
                 <Link
+                    v-else
                     :href="show(project.id)"
                     class="flex flex-wrap items-center justify-between gap-3 p-4 hover:bg-muted"
                 >

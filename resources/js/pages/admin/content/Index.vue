@@ -16,6 +16,7 @@ type Row = {
     title: string;
     is_published: boolean;
     preview: string | null;
+    can_delete: boolean;
 };
 
 const props = defineProps<{
@@ -124,7 +125,7 @@ const remove = () => {
                         </Link>
                     </Button>
                     <Button
-                        v-if="can('content.delete')"
+                        v-if="can('content.delete') && row.can_delete"
                         variant="ghost"
                         size="icon"
                         :aria-label="$t('common.delete')"

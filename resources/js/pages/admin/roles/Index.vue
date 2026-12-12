@@ -15,6 +15,7 @@ type Row = {
     users_count: number;
     is_default: boolean;
     is_locked: boolean;
+    can_manage: boolean;
 };
 
 defineProps<{ roles: Row[] }>();
@@ -90,7 +91,10 @@ const remove = () => {
                         }}
                     </p>
                 </div>
-                <div v-if="!role.is_locked" class="flex gap-1">
+                <div
+                    v-if="!role.is_locked && role.can_manage"
+                    class="flex gap-1"
+                >
                     <Button
                         v-if="can('roles.update')"
                         variant="ghost"
