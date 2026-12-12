@@ -11,6 +11,7 @@ import { avatar, edit, index } from '@/routes/admin/employees';
 const props = defineProps<{
     employee: Record<string, any> & { id: number };
     canManage: boolean;
+    workload: Record<string, number | string>;
 }>();
 
 defineOptions({
@@ -101,6 +102,18 @@ const rows = computed(() =>
                     {{ $t(`employees.fields.${row.key}`) }}
                 </dt>
                 <dd><bdi>{{ row.value }}</bdi></dd>
+            </div>
+        </dl>
+        <dl class="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            <div
+                v-for="(value, key) in workload"
+                :key="key"
+                class="rounded-lg border p-4"
+            >
+                <dt class="text-sm text-muted-foreground">
+                    {{ $t(`employees.workload.${key}`) }}
+                </dt>
+                <dd class="text-xl font-semibold tabular-nums">{{ value }}</dd>
             </div>
         </dl>
     </div>

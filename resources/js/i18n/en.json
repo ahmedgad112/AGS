@@ -40,7 +40,9 @@
         "view_site": "View website",
         "menu": "Menu",
         "clients": "Clients",
-        "employees": "Employees"
+        "employees": "Employees",
+        "projects": "Projects",
+        "tasks": "Tasks"
     },
     "auth": {
         "login_title": "Log in to your account",
@@ -193,7 +195,9 @@
             "content": "Website content",
             "leads": "Requests and messages",
             "clients": "Clients",
-            "employees": "Employees"
+            "employees": "Employees",
+            "projects": "Projects",
+            "tasks": "Tasks"
         },
         "abilities": {
             "access": "Access the admin area",
@@ -204,7 +208,10 @@
             "publish": "Publish",
             "export": "Export",
             "invite": "Invite to portal",
-            "financials": "Salaries"
+            "financials": "Salaries",
+            "view_all": "See all projects",
+            "manage_progress": "Set progress by hand",
+            "manage": "Manage"
         }
     },
     "settings": {
@@ -251,7 +258,8 @@
             "deleted": "Deleted",
             "roles_changed": "Roles changed",
             "permissions_changed": "Permissions changed",
-            "salary_changed": "Salary changed"
+            "salary_changed": "Salary changed",
+            "progress_override": "Progress set by hand"
         },
         "subjects": {
             "User": "User",
@@ -271,7 +279,10 @@
             "Lead": "Project request",
             "Client": "Client",
             "Employee": "Employee",
-            "Department": "Department"
+            "Department": "Department",
+            "Project": "Project",
+            "Task": "Task",
+            "ProjectMilestone": "Milestone"
         }
     },
     "dashboard": {
@@ -282,7 +293,14 @@
         "roles": "Roles",
         "client_message": "Your projects, invoices and support tickets will appear here.",
         "clients": "Clients",
-        "active_clients": "Active clients"
+        "active_clients": "Active clients",
+        "total_projects": "Projects",
+        "active_projects": "Active",
+        "completed_projects": "Completed",
+        "pending_projects": "Pending",
+        "overdue_projects": "Overdue",
+        "cancelled_projects": "Cancelled",
+        "deadlines": "Upcoming deadlines"
     },
     "landing": {
         "headline": "Engineering Digital Excellence.",
@@ -530,7 +548,9 @@
             "meeting": "Meeting",
             "email": "Email",
             "note": "Note"
-        }
+        },
+        "projects": "Projects",
+        "no_projects": "No projects yet"
     },
     "employees": {
         "title": "Employees",
@@ -564,6 +584,139 @@
             "contract": "Contract",
             "freelance": "Freelance",
             "intern": "Intern"
+        },
+        "workload": {
+            "projects": "Projects",
+            "tasks": "Assigned tasks",
+            "completed": "Completed",
+            "pending": "Pending",
+            "overdue": "Overdue",
+            "hours": "Hours logged"
         }
+    },
+    "priorities": {
+        "low": "Low",
+        "medium": "Medium",
+        "high": "High",
+        "urgent": "Urgent"
+    },
+    "projects": {
+        "title": "Projects",
+        "new": "New project",
+        "edit": "Edit project",
+        "search": "Search by name, code or client",
+        "all_statuses": "All statuses",
+        "overdue_only": "Overdue only",
+        "empty": "No projects found",
+        "progress": "Progress",
+        "override": "Set progress by hand (leave empty for automatic)",
+        "automatic": "Automatic",
+        "reason": "Reason",
+        "publish": "Add to portfolio",
+        "archive": "Archive",
+        "archive_title": "Archive this project?",
+        "archive_description": "It is removed from the lists. Its records are kept.",
+        "client_visible": "Visible to the client",
+        "no_milestones": "No milestones yet",
+        "add_milestone": "Add milestone",
+        "post_update": "Post update",
+        "no_files": "No files yet",
+        "tabs": {
+            "overview": "Overview",
+            "milestones": "Milestones",
+            "tasks": "Tasks",
+            "team": "Team",
+            "timeline": "Timeline",
+            "files": "Files",
+            "activity": "Activity"
+        },
+        "statuses": {
+            "new": "New",
+            "planning": "Planning",
+            "in_progress": "In progress",
+            "design": "Design",
+            "development": "Development",
+            "testing": "Testing",
+            "client_review": "Client review",
+            "awaiting_payment": "Awaiting payment",
+            "ready_for_delivery": "Ready for delivery",
+            "completed": "Completed",
+            "on_hold": "On hold",
+            "cancelled": "Cancelled",
+            "maintenance": "Maintenance"
+        },
+        "fields": {
+            "name": "Project name",
+            "client_id": "Client",
+            "project_category_id": "Category",
+            "manager_id": "Project manager",
+            "members": "Team members",
+            "technologies": "Technologies",
+            "description": "Description",
+            "requirements": "Requirements",
+            "priority": "Priority",
+            "status_note": "Note about the status change",
+            "start_on": "Start date",
+            "due_on": "Expected delivery",
+            "delivered_on": "Actual delivery",
+            "contract_value": "Contract value",
+            "currency": "Currency",
+            "internal_cost": "Internal cost",
+            "live_url": "Live URL",
+            "staging_url": "Staging URL",
+            "repository_url": "Repository URL",
+            "internal_notes": "Internal notes",
+            "client_notes": "Notes for the client",
+            "weight": "Weight",
+            "responsible": "Responsible",
+            "milestone_title": "Milestone title",
+            "update_title": "Update title",
+            "update_body": "What happened?"
+        }
+    },
+    "tasks": {
+        "title": "Tasks",
+        "new": "New task",
+        "edit": "Edit task",
+        "empty": "No tasks found",
+        "all_projects": "All projects",
+        "all_priorities": "All priorities",
+        "mine": "Assigned to me",
+        "views": {
+            "board": "Board",
+            "list": "List",
+            "calendar": "Calendar"
+        },
+        "statuses": {
+            "todo": "To do",
+            "in_progress": "In progress",
+            "in_review": "In review",
+            "blocked": "Blocked",
+            "completed": "Completed"
+        },
+        "fields": {
+            "project_id": "Project",
+            "title": "Task title",
+            "description": "Description",
+            "priority": "Priority",
+            "start_on": "Start date",
+            "due_on": "Due date",
+            "estimated_hours": "Estimated hours",
+            "progress": "Completion",
+            "milestone_id": "Milestone",
+            "parent_id": "Subtask of",
+            "assignees": "Assigned to",
+            "dependencies": "Depends on",
+            "subtasks": "Subtasks"
+        },
+        "hours": "Hours",
+        "time": "Time spent",
+        "worked_on": "Date worked",
+        "note": "Note",
+        "log": "Log time",
+        "comments": "Comments",
+        "write_comment": "Write a comment",
+        "delete_title": "Delete this task?",
+        "delete_description": "Its subtasks are deleted too."
     }
 }

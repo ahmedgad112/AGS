@@ -18,6 +18,7 @@ import {
     restore,
 } from '@/routes/admin/clients';
 import { store as storeCommunication } from '@/routes/admin/clients/communications';
+import { show as showProject } from '@/routes/admin/projects';
 import {
     download,
     store as storeDocument,
@@ -38,6 +39,7 @@ const props = defineProps<{
         occurred_at: string;
         user: string | null;
     }[];
+    projects: { id: number; name: string; status: string; progress: number }[];
     communicationTypes: string[];
     activity: {
         id: number;
@@ -214,6 +216,28 @@ const bringBack = () => router.put(restore.url(props.client.id));
         <section v-if="client.notes" class="rounded-lg border p-5">
             <h2 class="mb-2 font-medium">{{ $t('clients.notes') }}</h2>
             <p class="whitespace-pre-line" dir="auto">{{ client.notes }}</p>
+        </section>
+
+        <section class="rounded-lg border p-5">
+            <h2 class="mb-2 font-medium">{{ $t('clients.projects') }}</h2>
+            <ul v-if="projects.length" class="space-y-2">
+                <li
+                    v-for="project in projects"
+                    :key="project.id"
+                    class="flex flex-wrap items-center justify-between gap-2"
+                >
+                    <Link :href="showProject(project.id)" class="underline">
+                        {{ project.name }}
+                    </Link>
+                    <span class="text-sm text-muted-foreground">
+                        {{ $t(`projects.statuses.${project.status}`) }} ·
+                        {{ project.progress }}%
+                    </span>
+                </li>
+            </ul>
+            <p v-else class="text-sm text-muted-foreground">
+                {{ $t('clients.no_projects') }}
+            </p>
         </section>
 
         <section class="space-y-3 rounded-lg border p-5">

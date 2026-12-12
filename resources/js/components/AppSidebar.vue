@@ -3,6 +3,8 @@ import { Link, usePage } from '@inertiajs/vue3';
 import {
     Globe,
     Briefcase,
+    FolderKanban,
+    ListTodo,
     Contact,
     Inbox,
     LayoutGrid,
@@ -36,6 +38,8 @@ import { index as employees } from '@/routes/admin/employees';
 import { index as content } from '@/routes/admin/content';
 import { index as leads } from '@/routes/admin/leads';
 import { index as messages } from '@/routes/admin/messages';
+import { index as projects } from '@/routes/admin/projects';
+import { index as tasks } from '@/routes/admin/tasks';
 import { index as roles } from '@/routes/admin/roles';
 import { edit as companySettings } from '@/routes/admin/settings';
 import { index as users } from '@/routes/admin/users';
@@ -54,6 +58,18 @@ const items = computed<NavItem[]>(() => {
             href: isStaff ? adminDashboard() : dashboard(),
             icon: LayoutGrid,
             permission: null,
+        },
+        {
+            title: t('nav.projects'),
+            href: projects(),
+            icon: FolderKanban,
+            permission: 'projects.view',
+        },
+        {
+            title: t('nav.tasks'),
+            href: tasks(),
+            icon: ListTodo,
+            permission: 'projects.view',
         },
         {
             title: t('nav.clients'),

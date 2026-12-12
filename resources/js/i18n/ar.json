@@ -40,7 +40,9 @@
         "view_site": "عرض الموقع",
         "menu": "القائمة",
         "clients": "العملاء",
-        "employees": "الموظفون"
+        "employees": "الموظفون",
+        "projects": "المشاريع",
+        "tasks": "المهام"
     },
     "auth": {
         "login_title": "تسجيل الدخول إلى حسابك",
@@ -193,7 +195,9 @@
             "content": "محتوى الموقع",
             "leads": "الطلبات والرسائل",
             "clients": "العملاء",
-            "employees": "الموظفون"
+            "employees": "الموظفون",
+            "projects": "المشاريع",
+            "tasks": "المهام"
         },
         "abilities": {
             "access": "دخول لوحة الإدارة",
@@ -204,7 +208,10 @@
             "publish": "نشر",
             "export": "تصدير",
             "invite": "دعوة للبوابة",
-            "financials": "الرواتب"
+            "financials": "الرواتب",
+            "view_all": "رؤية كل المشاريع",
+            "manage_progress": "تحديد الإنجاز يدوياً",
+            "manage": "إدارة"
         }
     },
     "settings": {
@@ -251,7 +258,8 @@
             "deleted": "حذف",
             "roles_changed": "تغيير الأدوار",
             "permissions_changed": "تغيير الصلاحيات",
-            "salary_changed": "تغيير الراتب"
+            "salary_changed": "تغيير الراتب",
+            "progress_override": "تحديد الإنجاز يدوياً"
         },
         "subjects": {
             "User": "مستخدم",
@@ -271,7 +279,10 @@
             "Lead": "طلب مشروع",
             "Client": "عميل",
             "Employee": "موظف",
-            "Department": "قسم"
+            "Department": "قسم",
+            "Project": "مشروع",
+            "Task": "مهمة",
+            "ProjectMilestone": "مرحلة"
         }
     },
     "dashboard": {
@@ -282,7 +293,14 @@
         "roles": "الأدوار",
         "client_message": "ستظهر هنا مشاريعك وفواتيرك وتذاكر الدعم.",
         "clients": "العملاء",
-        "active_clients": "العملاء النشطون"
+        "active_clients": "العملاء النشطون",
+        "total_projects": "المشاريع",
+        "active_projects": "النشطة",
+        "completed_projects": "المكتملة",
+        "pending_projects": "المعلقة",
+        "overdue_projects": "المتأخرة",
+        "cancelled_projects": "الملغاة",
+        "deadlines": "المواعيد القادمة"
     },
     "landing": {
         "headline": "نهندس التميز الرقمي.",
@@ -530,7 +548,9 @@
             "meeting": "اجتماع",
             "email": "بريد",
             "note": "ملاحظة"
-        }
+        },
+        "projects": "المشاريع",
+        "no_projects": "لا توجد مشاريع بعد"
     },
     "employees": {
         "title": "الموظفون",
@@ -564,6 +584,139 @@
             "contract": "عقد",
             "freelance": "عمل حر",
             "intern": "تدريب"
+        },
+        "workload": {
+            "projects": "المشاريع",
+            "tasks": "المهام المسندة",
+            "completed": "المكتملة",
+            "pending": "المتبقية",
+            "overdue": "المتأخرة",
+            "hours": "الساعات المسجلة"
         }
+    },
+    "priorities": {
+        "low": "منخفضة",
+        "medium": "متوسطة",
+        "high": "عالية",
+        "urgent": "عاجلة"
+    },
+    "projects": {
+        "title": "المشاريع",
+        "new": "مشروع جديد",
+        "edit": "تعديل المشروع",
+        "search": "ابحث بالاسم أو الكود أو العميل",
+        "all_statuses": "كل الحالات",
+        "overdue_only": "المتأخرة فقط",
+        "empty": "لا توجد مشاريع",
+        "progress": "نسبة الإنجاز",
+        "override": "تحديد النسبة يدوياً (اتركها فارغة للحساب التلقائي)",
+        "automatic": "تلقائي",
+        "reason": "السبب",
+        "publish": "إضافة لمعرض الأعمال",
+        "archive": "أرشفة",
+        "archive_title": "أرشفة هذا المشروع؟",
+        "archive_description": "سيختفي من القوائم، وتبقى سجلاته محفوظة.",
+        "client_visible": "ظاهر للعميل",
+        "no_milestones": "لا توجد مراحل بعد",
+        "add_milestone": "إضافة مرحلة",
+        "post_update": "نشر تحديث",
+        "no_files": "لا توجد ملفات",
+        "tabs": {
+            "overview": "نظرة عامة",
+            "milestones": "المراحل",
+            "tasks": "المهام",
+            "team": "الفريق",
+            "timeline": "الخط الزمني",
+            "files": "الملفات",
+            "activity": "النشاط"
+        },
+        "statuses": {
+            "new": "جديد",
+            "planning": "تخطيط",
+            "in_progress": "قيد التنفيذ",
+            "design": "تصميم",
+            "development": "تطوير",
+            "testing": "اختبار",
+            "client_review": "مراجعة العميل",
+            "awaiting_payment": "بانتظار الدفع",
+            "ready_for_delivery": "جاهز للتسليم",
+            "completed": "مكتمل",
+            "on_hold": "متوقف مؤقتاً",
+            "cancelled": "ملغي",
+            "maintenance": "صيانة"
+        },
+        "fields": {
+            "name": "اسم المشروع",
+            "client_id": "العميل",
+            "project_category_id": "التصنيف",
+            "manager_id": "مدير المشروع",
+            "members": "أعضاء الفريق",
+            "technologies": "التقنيات",
+            "description": "الوصف",
+            "requirements": "المتطلبات",
+            "priority": "الأولوية",
+            "status_note": "ملاحظة على تغيير الحالة",
+            "start_on": "تاريخ البدء",
+            "due_on": "التسليم المتوقع",
+            "delivered_on": "التسليم الفعلي",
+            "contract_value": "قيمة العقد",
+            "currency": "العملة",
+            "internal_cost": "التكلفة الداخلية",
+            "live_url": "رابط المشروع",
+            "staging_url": "رابط التجربة",
+            "repository_url": "رابط المستودع",
+            "internal_notes": "ملاحظات داخلية",
+            "client_notes": "ملاحظات للعميل",
+            "weight": "الوزن",
+            "responsible": "المسؤول",
+            "milestone_title": "عنوان المرحلة",
+            "update_title": "عنوان التحديث",
+            "update_body": "ماذا حدث؟"
+        }
+    },
+    "tasks": {
+        "title": "المهام",
+        "new": "مهمة جديدة",
+        "edit": "تعديل المهمة",
+        "empty": "لا توجد مهام",
+        "all_projects": "كل المشاريع",
+        "all_priorities": "كل الأولويات",
+        "mine": "المسندة إليّ",
+        "views": {
+            "board": "كانبان",
+            "list": "قائمة",
+            "calendar": "تقويم"
+        },
+        "statuses": {
+            "todo": "للتنفيذ",
+            "in_progress": "قيد التنفيذ",
+            "in_review": "قيد المراجعة",
+            "blocked": "معطلة",
+            "completed": "مكتملة"
+        },
+        "fields": {
+            "project_id": "المشروع",
+            "title": "عنوان المهمة",
+            "description": "الوصف",
+            "priority": "الأولوية",
+            "start_on": "تاريخ البدء",
+            "due_on": "تاريخ الاستحقاق",
+            "estimated_hours": "الساعات التقديرية",
+            "progress": "نسبة الإنجاز",
+            "milestone_id": "المرحلة",
+            "parent_id": "مهمة فرعية من",
+            "assignees": "المسؤولون",
+            "dependencies": "تعتمد على",
+            "subtasks": "المهام الفرعية"
+        },
+        "hours": "الساعات",
+        "time": "الوقت المسجل",
+        "worked_on": "تاريخ العمل",
+        "note": "ملاحظة",
+        "log": "تسجيل الوقت",
+        "comments": "التعليقات",
+        "write_comment": "اكتب تعليقاً",
+        "delete_title": "حذف هذه المهمة؟",
+        "delete_description": "ستُحذف مهامها الفرعية أيضاً."
     }
 }
