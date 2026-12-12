@@ -102,3 +102,27 @@ test('departments can be managed by those who update employees', function () {
     $this->actingAs($developer)->post(route('admin.departments.store'), ['name_en' => 'X', 'name_ar' => 'س'])->assertForbidden();
     $this->get(route('admin.employees.index'))->assertForbidden();
 });
+
+test('linking an account without choosing a role keeps its access', function () {
+    $developer = User::factory()->create()->assignRole(RoleName::Developer->value);
+
+    $this->actingAs($this->admin)
+        ->post(route('admin.employees.store'), employeePayload(['email' => $developer->email, 'role' => null]))
+        ->assertSessionHasNoErrors();
+
+    expect($developer->fresh()->hasRole(RoleName::Developer->value))->toBeTrue();
+    $this->actingAs($developer->fresh())->get(route('admin.dashboard'))->assertOk();
+});
+
+test('editing an employee keeps roles the form does not show', function () {
+    $this->actingAs($this->admin)->post(route('admin.employees.store'), employeePayload());
+    $employee = Employee::sole();
+    $employee->user->assignRole(RoleName::Designer->value);
+    $shown = $employee->user->fresh()->roles->first()->name;
+
+    $this->put(route('admin.employees.update', $employee), employeePayload(['role' => $shown]))
+        ->assertSessionHasNoErrors();
+
+    expect($employee->user->fresh()->roles->pluck('name')->all())
+        ->toEqualCanonicalizing([RoleName::Developer->value, RoleName::Designer->value]);
+});

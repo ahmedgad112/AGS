@@ -80,12 +80,10 @@ class EmployeeController extends Controller
 
     private function save(EmployeeRequest $request, Employee $employee): RedirectResponse
     {
-        $role = $request->validated('role');
-
         $employee = $this->employees->save($employee, $request->account(), [
             'name' => $request->string('name')->toString(),
             'email' => $request->string('email')->toString(),
-            'roles' => $role ? [(string) $role] : [],
+            'roles' => $request->roles(),
             'is_active' => $request->boolean('is_active'),
         ], $request->profile(), $request->file('avatar'));
 

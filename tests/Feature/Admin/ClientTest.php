@@ -151,3 +151,19 @@ test('a client account cannot delete itself', function () {
     $this->actingAs($account)->delete(route('profile.destroy'), ['password' => 'password'])
         ->assertSessionHasErrors('password');
 });
+
+test('a new client email moves the portal login, unless another account holds it', function () {
+    $client = makeClient($this);
+    $this->post(route('admin.clients.invite', $client));
+    $account = $client->fresh()->user;
+    $account->forceFill(['email_verified_at' => now()])->save();
+
+    $this->put(route('admin.clients.update', $client), clientPayload(['email' => 'new@example.com']))
+        ->assertSessionHasNoErrors();
+    expect($account->fresh())->email->toBe('new@example.com')->email_verified_at->toBeNull();
+
+    $this->put(route('admin.clients.update', $client), clientPayload(['email' => $this->developer->email]))
+        ->assertSessionHasErrors('email');
+    expect($client->fresh()->email)->toBe('new@example.com')
+        ->and($account->fresh()->email)->toBe('new@example.com');
+});

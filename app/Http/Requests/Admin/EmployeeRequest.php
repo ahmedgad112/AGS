@@ -65,6 +65,24 @@ class EmployeeRequest extends FormRequest
     }
 
     /**
+     * The roles the account ends up with. The form shows one role, so leaving it blank or
+     * unchanged keeps everything the account already has.
+     *
+     * @return array<int, string>
+     */
+    public function roles(): array
+    {
+        $role = (string) $this->input('role');
+        $current = $this->account()?->roles->pluck('name')->all() ?? [];
+
+        if ($current !== [] && ($role === '' || $role === $current[0])) {
+            return array_values($current);
+        }
+
+        return $role === '' ? [] : [$role];
+    }
+
+    /**
      * Employee columns, with salary only when the actor may set it.
      *
      * @return array<string, mixed>
@@ -100,8 +118,7 @@ class EmployeeRequest extends FormRequest
                 return;
             }
 
-            $role = $this->input('role');
-            $this->guardAccess($validator, 'role', $role ? [$role] : [], $this->boolean('is_active'), $account);
+            $this->guardAccess($validator, 'role', $this->roles(), $this->boolean('is_active'), $account);
         }];
     }
 }
