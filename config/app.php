@@ -67,6 +67,9 @@ return [
 
     'timezone' => 'UTC',
 
+    // The calendar day used for deadlines; timestamps themselves stay in UTC.
+    'business_timezone' => env('APP_BUSINESS_TIMEZONE', 'Africa/Cairo'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration

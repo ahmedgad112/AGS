@@ -40,3 +40,14 @@ test('admin screens require their permission', function (string $route) {
 
     $this->actingAs($staff)->get(route($route))->assertForbidden();
 })->with(['admin.users.index', 'admin.roles.index', 'admin.settings.edit', 'admin.audit-logs.index']);
+
+test('default roles receive new permissions once and keep what was removed', function () {
+    $developer = App\Models\Role::findByName(RoleName::Developer->value);
+    $developer->revokePermissionTo(Permission::ProjectsView->value);
+    $this->seed(RolePermissionSeeder::class);
+    expect($developer->fresh()->hasPermissionTo(Permission::ProjectsView->value))->toBeFalse();
+
+    Spatie\Permission\Models\Permission::findByName(Permission::ProjectsView->value)->delete();
+    $this->seed(RolePermissionSeeder::class);
+    expect($developer->fresh()->hasPermissionTo(Permission::ProjectsView->value))->toBeTrue();
+});

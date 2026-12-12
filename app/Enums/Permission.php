@@ -33,6 +33,14 @@ enum Permission: string
     case EmployeesCreate = 'employees.create';
     case EmployeesUpdate = 'employees.update';
     case EmployeesFinancials = 'employees.financials';
+    case ProjectsView = 'projects.view';
+    case ProjectsViewAll = 'projects.view_all';
+    case ProjectsCreate = 'projects.create';
+    case ProjectsUpdate = 'projects.update';
+    case ProjectsDelete = 'projects.delete';
+    case ProjectsFinancials = 'projects.financials';
+    case ProjectsManageProgress = 'projects.manage_progress';
+    case TasksManage = 'tasks.manage';
 
     /** @return list<string> */
     public static function values(): array

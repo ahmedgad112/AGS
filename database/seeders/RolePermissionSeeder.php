@@ -12,31 +12,52 @@ use Spatie\Permission\PermissionRegistrar;
 class RolePermissionSeeder extends Seeder
 {
     /**
-     * Create missing permissions and default roles. Safe to run again: roles keep what an
-     * administrator gave them, and the Admin role also receives any new permission.
+     * Create missing permissions and default roles. Safe to run again: a default role receives a
+     * permission only when it is new to this database, so anything an administrator removed stays
+     * removed. The Admin role always holds everything.
      */
     public function run(): void
     {
         app(PermissionRegistrar::class)->forgetCachedPermissions();
 
-        foreach (Permission::values() as $permission) {
+        $known = PermissionModel::pluck('name')->all();
+        $new = array_values(array_diff(Permission::values(), $known));
+
+        foreach ($new as $permission) {
             PermissionModel::findOrCreate($permission);
         }
 
         foreach (RoleName::cases() as $name) {
             $role = Role::firstOrCreate(['name' => $name->value, 'guard_name' => 'web']);
+            $defaults = $this->defaults($name);
+            $grant = $role->wasRecentlyCreated ? $defaults : array_values(array_intersect($defaults, $new));
 
-            if ($role->wasRecentlyCreated) {
-                $role->givePermissionTo(match ($name) {
-                    RoleName::Admin, RoleName::Client, RoleName::SuperAdmin => [],
-                    default => [Permission::AdminAccess->value],
-                });
+            if ($name === RoleName::Admin) {
+                $grant = Permission::values();
             }
 
-            // The Admin role always gains permissions added by later releases.
-            if ($name === RoleName::Admin) {
-                $role->givePermissionTo(Permission::values());
+            if ($grant !== []) {
+                $role->givePermissionTo($grant);
             }
         }
+    }
+
+    /** @return list<string> */
+    private function defaults(RoleName $role): array
+    {
+        $staff = [Permission::AdminAccess, Permission::ProjectsView];
+
+        $permissions = match ($role) {
+            RoleName::Admin => Permission::cases(),
+            RoleName::SuperAdmin, RoleName::Client => [],
+            RoleName::ProjectManager => [
+                ...$staff, Permission::ProjectsViewAll, Permission::ProjectsCreate, Permission::ProjectsUpdate,
+                Permission::ProjectsManageProgress, Permission::TasksManage,
+            ],
+            RoleName::Accountant => [...$staff, Permission::ProjectsViewAll, Permission::ProjectsFinancials],
+            default => $staff,
+        };
+
+        return array_map(fn (Permission $permission): string => $permission->value, $permissions);
     }
 }

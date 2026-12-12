@@ -24,7 +24,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // Pages are rendered in the browser. A server render cannot know the visitor's language or theme,
+        // and SEO tags are written by the Blade root instead.
+        config(['inertia.ssr.enabled' => false]);
     }
 
     /**
