@@ -38,7 +38,9 @@
         "leads": "طلبات المشاريع",
         "messages": "الرسائل",
         "view_site": "عرض الموقع",
-        "menu": "القائمة"
+        "menu": "القائمة",
+        "clients": "العملاء",
+        "employees": "الموظفون"
     },
     "auth": {
         "login_title": "تسجيل الدخول إلى حسابك",
@@ -189,7 +191,9 @@
             "settings": "إعدادات الشركة",
             "audit": "سجل العمليات",
             "content": "محتوى الموقع",
-            "leads": "الطلبات والرسائل"
+            "leads": "الطلبات والرسائل",
+            "clients": "العملاء",
+            "employees": "الموظفون"
         },
         "abilities": {
             "access": "دخول لوحة الإدارة",
@@ -197,7 +201,10 @@
             "create": "إنشاء",
             "update": "تعديل",
             "delete": "حذف",
-            "publish": "نشر"
+            "publish": "نشر",
+            "export": "تصدير",
+            "invite": "دعوة للبوابة",
+            "financials": "الرواتب"
         }
     },
     "settings": {
@@ -243,7 +250,8 @@
             "updated": "تعديل",
             "deleted": "حذف",
             "roles_changed": "تغيير الأدوار",
-            "permissions_changed": "تغيير الصلاحيات"
+            "permissions_changed": "تغيير الصلاحيات",
+            "salary_changed": "تغيير الراتب"
         },
         "subjects": {
             "User": "مستخدم",
@@ -260,7 +268,10 @@
             "Achievement": "إنجاز",
             "PageSection": "قسم صفحة",
             "Page": "صفحة",
-            "Lead": "طلب مشروع"
+            "Lead": "طلب مشروع",
+            "Client": "عميل",
+            "Employee": "موظف",
+            "Department": "قسم"
         }
     },
     "dashboard": {
@@ -269,7 +280,9 @@
         "users": "المستخدمون",
         "active_users": "المستخدمون النشطون",
         "roles": "الأدوار",
-        "client_message": "ستظهر هنا مشاريعك وفواتيرك وتذاكر الدعم."
+        "client_message": "ستظهر هنا مشاريعك وفواتيرك وتذاكر الدعم.",
+        "clients": "العملاء",
+        "active_clients": "العملاء النشطون"
     },
     "landing": {
         "headline": "نهندس التميز الرقمي.",
@@ -446,5 +459,111 @@
         "empty": "لا توجد رسائل بعد",
         "unread": "غير مقروءة",
         "mark_read": "تحديد كمقروءة"
+    },
+    "clients": {
+        "title": "العملاء",
+        "new": "عميل جديد",
+        "edit": "تعديل العميل",
+        "search": "ابحث بالكود أو الاسم أو الشركة أو البريد أو الهاتف",
+        "export": "تصدير إلى Excel",
+        "empty": "لا يوجد عملاء",
+        "all_types": "كل الأنواع",
+        "all_statuses": "كل الحالات",
+        "all_sources": "كل المصادر",
+        "show_archived": "عرض المؤرشفين",
+        "archived": "مؤرشف",
+        "archive": "أرشفة",
+        "restore": "استعادة",
+        "archive_title": "أرشفة هذا العميل؟",
+        "archive_description": "سيتم تعطيل حساب البوابة، ويمكن استعادة السجل لاحقاً.",
+        "invite": "دعوة إلى البوابة",
+        "resend": "إعادة إرسال الدعوة",
+        "account_active": "حساب البوابة نشط",
+        "account_disabled": "حساب البوابة معطل",
+        "details": "بيانات العميل",
+        "notes": "ملاحظات داخلية",
+        "documents": "المستندات",
+        "upload": "رفع",
+        "no_documents": "لا توجد مستندات",
+        "communications": "سجل التواصل",
+        "log": "تسجيل تواصل",
+        "no_communications": "لا يوجد تواصل مسجل",
+        "summary": "الملخص",
+        "occurred_at": "التاريخ والوقت",
+        "activity": "النشاط",
+        "fields": {
+            "type": "نوع العميل",
+            "name": "الاسم الكامل",
+            "company": "اسم الشركة",
+            "email": "البريد الإلكتروني",
+            "phone": "رقم الهاتف",
+            "whatsapp": "رقم الواتساب",
+            "country": "الدولة",
+            "city": "المدينة",
+            "address": "العنوان",
+            "tax_number": "رقم التسجيل الضريبي",
+            "commercial_number": "رقم السجل التجاري",
+            "source": "مصدر العميل",
+            "registered_on": "تاريخ التسجيل",
+            "status": "حالة الحساب",
+            "notes": "ملاحظات داخلية",
+            "avatar": "الصورة الشخصية"
+        },
+        "types": {
+            "individual": "فرد",
+            "company": "شركة"
+        },
+        "statuses": {
+            "active": "نشط",
+            "inactive": "غير نشط"
+        },
+        "sources": {
+            "website": "الموقع",
+            "referral": "ترشيح",
+            "social_media": "التواصل الاجتماعي",
+            "advertising": "إعلان",
+            "direct": "مباشر",
+            "other": "أخرى"
+        },
+        "communication_types": {
+            "call": "مكالمة",
+            "meeting": "اجتماع",
+            "email": "بريد",
+            "note": "ملاحظة"
+        }
+    },
+    "employees": {
+        "title": "الموظفون",
+        "new": "موظف جديد",
+        "edit": "تعديل الموظف",
+        "search": "ابحث بالكود أو الاسم أو البريد أو الوظيفة",
+        "empty": "لا يوجد موظفون",
+        "all_departments": "كل الأقسام",
+        "departments": "الأقسام",
+        "add_department": "إضافة قسم",
+        "link_hint": "البريد الجديد ينشئ حساباً ويرسل رابط كلمة المرور. وبريد موظف موجود يتم ربطه.",
+        "no_role": "بدون دور",
+        "fields": {
+            "name": "الاسم الكامل",
+            "email": "البريد الإلكتروني",
+            "phone": "رقم الهاتف",
+            "job_title": "المسمى الوظيفي",
+            "department_id": "القسم",
+            "specialization": "التخصص",
+            "employment_type": "نوع التعاقد",
+            "joined_on": "تاريخ الانضمام",
+            "role": "الدور",
+            "salary": "الراتب الشهري",
+            "avatar": "الصورة الشخصية",
+            "name_en": "اسم القسم (إنجليزي)",
+            "name_ar": "اسم القسم (عربي)"
+        },
+        "types": {
+            "full_time": "دوام كامل",
+            "part_time": "دوام جزئي",
+            "contract": "عقد",
+            "freelance": "عمل حر",
+            "intern": "تدريب"
+        }
     }
 }

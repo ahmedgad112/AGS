@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { Head, usePage } from '@inertiajs/vue3';
-import { ShieldCheck, UserCheck, Users } from '@lucide/vue';
+import { Contact, ShieldCheck, UserCheck, Users } from '@lucide/vue';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useFormat } from '@/composables/useFormat';
 import { dashboard } from '@/routes/admin';
 
 const props = defineProps<{
     stats: { users: number; activeUsers: number; roles: number };
+    clients: { total: number; active: number } | null;
 }>();
 
 defineOptions({
@@ -19,6 +20,20 @@ const page = usePage();
 const { number } = useFormat();
 
 const cards = [
+    ...(props.clients
+        ? [
+              {
+                  key: 'clients',
+                  icon: Contact,
+                  value: () => props.clients!.total,
+              },
+              {
+                  key: 'active_clients',
+                  icon: Contact,
+                  value: () => props.clients!.active,
+              },
+          ]
+        : []),
     { key: 'users', icon: Users, value: () => props.stats.users },
     {
         key: 'active_users',
@@ -36,7 +51,7 @@ const cards = [
         <h1 class="text-2xl font-semibold tracking-tight">
             {{ $t('dashboard.welcome', { name: page.props.auth.user.name }) }}
         </h1>
-        <div class="grid gap-4 sm:grid-cols-3">
+        <div class="grid gap-4 sm:grid-cols-3 lg:grid-cols-5">
             <Card v-for="card in cards" :key="card.key">
                 <CardHeader class="flex flex-row items-center justify-between">
                     <CardTitle

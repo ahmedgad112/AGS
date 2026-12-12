@@ -2,6 +2,8 @@
 import { Link, usePage } from '@inertiajs/vue3';
 import {
     Globe,
+    Briefcase,
+    Contact,
     Inbox,
     LayoutGrid,
     Mail,
@@ -29,6 +31,8 @@ import { useCan } from '@/composables/useCan';
 import { dashboard, home } from '@/routes';
 import { dashboard as adminDashboard } from '@/routes/admin';
 import { index as auditLogs } from '@/routes/admin/audit-logs';
+import { index as clients } from '@/routes/admin/clients';
+import { index as employees } from '@/routes/admin/employees';
 import { index as content } from '@/routes/admin/content';
 import { index as leads } from '@/routes/admin/leads';
 import { index as messages } from '@/routes/admin/messages';
@@ -50,6 +54,18 @@ const items = computed<NavItem[]>(() => {
             href: isStaff ? adminDashboard() : dashboard(),
             icon: LayoutGrid,
             permission: null,
+        },
+        {
+            title: t('nav.clients'),
+            href: clients(),
+            icon: Contact,
+            permission: 'clients.view',
+        },
+        {
+            title: t('nav.employees'),
+            href: employees(),
+            icon: Briefcase,
+            permission: 'employees.view',
         },
         {
             title: t('nav.content'),

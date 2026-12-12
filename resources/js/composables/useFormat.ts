@@ -18,3 +18,10 @@ export function useFormat() {
         number: (value: number) => new Intl.NumberFormat(tag()).format(value),
     };
 }
+
+/** The visitor's local time in the shape a `datetime-local` input expects. */
+export function localDateTime(now = new Date()): string {
+    return new Date(now.getTime() - now.getTimezoneOffset() * 60_000)
+        .toISOString()
+        .slice(0, 16);
+}

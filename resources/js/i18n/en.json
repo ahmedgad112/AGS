@@ -38,7 +38,9 @@
         "leads": "Project requests",
         "messages": "Messages",
         "view_site": "View website",
-        "menu": "Menu"
+        "menu": "Menu",
+        "clients": "Clients",
+        "employees": "Employees"
     },
     "auth": {
         "login_title": "Log in to your account",
@@ -189,7 +191,9 @@
             "settings": "Company settings",
             "audit": "Audit log",
             "content": "Website content",
-            "leads": "Requests and messages"
+            "leads": "Requests and messages",
+            "clients": "Clients",
+            "employees": "Employees"
         },
         "abilities": {
             "access": "Access the admin area",
@@ -197,7 +201,10 @@
             "create": "Create",
             "update": "Edit",
             "delete": "Delete",
-            "publish": "Publish"
+            "publish": "Publish",
+            "export": "Export",
+            "invite": "Invite to portal",
+            "financials": "Salaries"
         }
     },
     "settings": {
@@ -243,7 +250,8 @@
             "updated": "Updated",
             "deleted": "Deleted",
             "roles_changed": "Roles changed",
-            "permissions_changed": "Permissions changed"
+            "permissions_changed": "Permissions changed",
+            "salary_changed": "Salary changed"
         },
         "subjects": {
             "User": "User",
@@ -260,7 +268,10 @@
             "Achievement": "Achievement",
             "PageSection": "Page section",
             "Page": "Page",
-            "Lead": "Project request"
+            "Lead": "Project request",
+            "Client": "Client",
+            "Employee": "Employee",
+            "Department": "Department"
         }
     },
     "dashboard": {
@@ -269,7 +280,9 @@
         "users": "Users",
         "active_users": "Active users",
         "roles": "Roles",
-        "client_message": "Your projects, invoices and support tickets will appear here."
+        "client_message": "Your projects, invoices and support tickets will appear here.",
+        "clients": "Clients",
+        "active_clients": "Active clients"
     },
     "landing": {
         "headline": "Engineering Digital Excellence.",
@@ -446,5 +459,111 @@
         "empty": "No messages yet",
         "unread": "Unread",
         "mark_read": "Mark as read"
+    },
+    "clients": {
+        "title": "Clients",
+        "new": "New client",
+        "edit": "Edit client",
+        "search": "Search by code, name, company, email or phone",
+        "export": "Export to Excel",
+        "empty": "No clients found",
+        "all_types": "All types",
+        "all_statuses": "All statuses",
+        "all_sources": "All sources",
+        "show_archived": "Show archived",
+        "archived": "Archived",
+        "archive": "Archive",
+        "restore": "Restore",
+        "archive_title": "Archive this client?",
+        "archive_description": "The portal account is disabled. The record can be restored later.",
+        "invite": "Invite to portal",
+        "resend": "Resend invitation",
+        "account_active": "Portal account active",
+        "account_disabled": "Portal account disabled",
+        "details": "Client details",
+        "notes": "Internal notes",
+        "documents": "Documents",
+        "upload": "Upload",
+        "no_documents": "No documents yet",
+        "communications": "Communication history",
+        "log": "Record communication",
+        "no_communications": "Nothing recorded yet",
+        "summary": "Summary",
+        "occurred_at": "Date and time",
+        "activity": "Activity",
+        "fields": {
+            "type": "Client type",
+            "name": "Full name",
+            "company": "Company name",
+            "email": "Email",
+            "phone": "Phone number",
+            "whatsapp": "WhatsApp number",
+            "country": "Country",
+            "city": "City",
+            "address": "Address",
+            "tax_number": "Tax registration number",
+            "commercial_number": "Commercial registration number",
+            "source": "Client source",
+            "registered_on": "Registration date",
+            "status": "Account status",
+            "notes": "Internal notes",
+            "avatar": "Profile image"
+        },
+        "types": {
+            "individual": "Individual",
+            "company": "Company"
+        },
+        "statuses": {
+            "active": "Active",
+            "inactive": "Inactive"
+        },
+        "sources": {
+            "website": "Website",
+            "referral": "Referral",
+            "social_media": "Social media",
+            "advertising": "Advertising",
+            "direct": "Direct",
+            "other": "Other"
+        },
+        "communication_types": {
+            "call": "Call",
+            "meeting": "Meeting",
+            "email": "Email",
+            "note": "Note"
+        }
+    },
+    "employees": {
+        "title": "Employees",
+        "new": "New employee",
+        "edit": "Edit employee",
+        "search": "Search by code, name, email or job title",
+        "empty": "No employees found",
+        "all_departments": "All departments",
+        "departments": "Departments",
+        "add_department": "Add department",
+        "link_hint": "A new email creates an account and sends a password link. An existing staff email is linked to this employee.",
+        "no_role": "No role",
+        "fields": {
+            "name": "Full name",
+            "email": "Email",
+            "phone": "Phone number",
+            "job_title": "Job title",
+            "department_id": "Department",
+            "specialization": "Specialization",
+            "employment_type": "Employment type",
+            "joined_on": "Joining date",
+            "role": "Assigned role",
+            "salary": "Monthly salary",
+            "avatar": "Profile image",
+            "name_en": "Department name (English)",
+            "name_ar": "Department name (Arabic)"
+        },
+        "types": {
+            "full_time": "Full time",
+            "part_time": "Part time",
+            "contract": "Contract",
+            "freelance": "Freelance",
+            "intern": "Intern"
+        }
     }
 }
