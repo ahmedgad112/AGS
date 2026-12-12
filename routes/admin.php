@@ -2,8 +2,11 @@
 
 use App\Enums\Permission;
 use App\Http\Controllers\Admin\AuditLogController;
+use App\Http\Controllers\Admin\ClientController;
 use App\Http\Controllers\Admin\ContentController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\DepartmentController;
+use App\Http\Controllers\Admin\EmployeeController;
 use App\Http\Controllers\Admin\LeadController;
 use App\Http\Controllers\Admin\MessageController;
 use App\Http\Controllers\Admin\RoleController;
@@ -48,6 +51,37 @@ Route::middleware(['auth', 'verified', 'can:'.Permission::AdminAccess->value])
         Route::middleware('can:'.Permission::LeadsUpdate->value)->group(function () {
             Route::put('leads/{lead}', [LeadController::class, 'update'])->name('leads.update');
             Route::put('messages/{message}', [MessageController::class, 'update'])->name('messages.update');
+        });
+
+        Route::controller(ClientController::class)->prefix('clients')->name('clients.')->group(function () {
+            $can = fn (Permission $permission): string => 'can:'.$permission->value;
+
+            Route::get('/', 'index')->middleware($can(Permission::ClientsView))->name('index');
+            Route::get('export', 'export')->middleware($can(Permission::ClientsExport))->name('export');
+            Route::get('create', 'create')->middleware($can(Permission::ClientsCreate))->name('create');
+            Route::post('/', 'store')->middleware($can(Permission::ClientsCreate))->name('store');
+            Route::get('{client}', 'show')->whereNumber('client')->middleware($can(Permission::ClientsView))->name('show');
+            Route::get('{client}/avatar', 'avatar')->middleware($can(Permission::ClientsView))->name('avatar');
+            Route::get('{client}/documents/{attachment}', 'downloadDocument')->middleware($can(Permission::ClientsView))->name('documents.download');
+            Route::get('{client}/edit', 'edit')->middleware($can(Permission::ClientsUpdate))->name('edit');
+            Route::put('{client}', 'update')->middleware($can(Permission::ClientsUpdate))->name('update');
+            Route::post('{client}/communications', 'storeCommunication')->middleware($can(Permission::ClientsUpdate))->name('communications.store');
+            Route::post('{client}/documents', 'storeDocument')->middleware($can(Permission::ClientsUpdate))->name('documents.store');
+            Route::post('{client}/invite', 'invite')->middleware($can(Permission::ClientsInvite))->name('invite');
+            Route::delete('{client}', 'destroy')->middleware($can(Permission::ClientsDelete))->name('destroy');
+            Route::put('{client}/restore', 'restore')->middleware($can(Permission::ClientsDelete))->name('restore');
+        });
+
+        Route::resource('employees', EmployeeController::class)
+            ->except('destroy')
+            ->middlewareFor(['index', 'show'], 'can:'.Permission::EmployeesView->value)
+            ->middlewareFor(['create', 'store'], 'can:'.Permission::EmployeesCreate->value)
+            ->middlewareFor(['edit', 'update'], 'can:'.Permission::EmployeesUpdate->value);
+        Route::get('employees/{employee}/avatar', [EmployeeController::class, 'avatar'])
+            ->middleware('can:'.Permission::EmployeesView->value)->name('employees.avatar');
+        Route::middleware('can:'.Permission::EmployeesUpdate->value)->group(function () {
+            Route::post('departments', [DepartmentController::class, 'store'])->name('departments.store');
+            Route::delete('departments/{department}', [DepartmentController::class, 'destroy'])->name('departments.destroy');
         });
 
         Route::get('settings', [SettingController::class, 'edit'])

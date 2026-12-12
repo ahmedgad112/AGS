@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests\Admin;
 
-use App\Enums\RoleName;
+use App\Http\Requests\Concerns\GuardsAccountAccess;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -14,6 +14,8 @@ use Illuminate\Validation\Validator;
 
 class UserRequest extends FormRequest
 {
+    use GuardsAccountAccess;
+
     public function authorize(): bool
     {
         $target = $this->route('user');
@@ -57,23 +59,8 @@ class UserRequest extends FormRequest
                 return;
             }
 
-            $roles = Role::with('permissions')->whereIn('name', $this->input('roles'))->get();
-
-            $exceedsActor = $roles->contains(fn (Role $role): bool => $role->name === RoleName::SuperAdmin->value
-                ? ! $this->user()->isSuperAdmin()
-                : ! $this->user()->holdsAll($role->permissions->pluck('name')->all()));
-
-            if ($exceedsActor) {
-                $validator->errors()->add('roles', __('messages.roles.beyond_your_access'));
-            }
-
             $target = $this->route('user');
-            $keepsSuperAdmin = $this->boolean('is_active')
-                && in_array(RoleName::SuperAdmin->value, $this->input('roles'), true);
-
-            if ($target instanceof User && $target->isLastActiveSuperAdmin() && ! $keepsSuperAdmin) {
-                $validator->errors()->add('roles', __('messages.users.last_super_admin'));
-            }
+            $this->guardAccess($validator, 'roles', $this->input('roles'), $this->boolean('is_active'), $target instanceof User ? $target : null);
         }];
     }
 }

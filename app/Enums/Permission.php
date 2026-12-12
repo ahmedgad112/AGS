@@ -23,6 +23,16 @@ enum Permission: string
     case ContentDelete = 'content.delete';
     case LeadsView = 'leads.view';
     case LeadsUpdate = 'leads.update';
+    case ClientsView = 'clients.view';
+    case ClientsCreate = 'clients.create';
+    case ClientsUpdate = 'clients.update';
+    case ClientsDelete = 'clients.delete';
+    case ClientsExport = 'clients.export';
+    case ClientsInvite = 'clients.invite';
+    case EmployeesView = 'employees.view';
+    case EmployeesCreate = 'employees.create';
+    case EmployeesUpdate = 'employees.update';
+    case EmployeesFinancials = 'employees.financials';
 
     /** @return list<string> */
     public static function values(): array
