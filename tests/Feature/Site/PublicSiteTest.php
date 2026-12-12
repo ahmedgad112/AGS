@@ -43,7 +43,8 @@ test('content follows the visitor language and fills the meta tags', function ()
     Service::first()->update(['seo_description_en' => 'Fast websites', 'description_en' => 'Body']);
 
     $this->get(route('site.services.show', 'web-development'))
-        ->assertSee('<meta name="description" content="Fast websites">', false);
+        ->assertSee('<meta name="description" content="Fast websites">', false)
+        ->assertSee('<title>Web Development - '.config('app.name').'</title>', false);
 
     $this->withUnencryptedCookie('locale', 'ar')->get(route('site.services.show', 'web-development'))
         ->assertInertia(fn (AssertableInertia $inertia) => $inertia

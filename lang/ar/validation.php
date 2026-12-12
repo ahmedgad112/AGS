@@ -2,6 +2,9 @@
 
 /** Rules used by the application; anything missing falls back to English. */
 return [
+    'after_or_equal' => 'يجب أن يكون :attribute اليوم أو بعده.',
+    'extensions' => 'يجب أن يكون امتداد :attribute من: :values.',
+    'regex' => 'صيغة :attribute غير صحيحة.',
     'array' => 'يجب أن يكون :attribute قائمة.',
     'boolean' => 'يجب أن تكون قيمة :attribute نعم أو لا.',
     'confirmed' => 'تأكيد :attribute غير مطابق.',
@@ -43,6 +46,19 @@ return [
     'url' => 'يجب أن يكون :attribute رابطاً صحيحاً.',
 
     'attributes' => [
+        'company' => 'اسم الشركة',
+        'whatsapp' => 'رقم الواتساب',
+        'service_id' => 'الخدمة المطلوبة',
+        'project_type' => 'نوع المشروع',
+        'budget' => 'الميزانية',
+        'expected_delivery' => 'تاريخ التسليم',
+        'description' => 'وصف المشروع',
+        'preferred_contact' => 'وسيلة التواصل',
+        'subject' => 'الموضوع',
+        'message' => 'الرسالة',
+        'status' => 'الحالة',
+        'attachments' => 'المرفقات',
+        'attachments.*' => 'المرفق',
         'name' => 'الاسم',
         'email' => 'البريد الإلكتروني',
         'password' => 'كلمة المرور',

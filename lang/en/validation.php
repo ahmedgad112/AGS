@@ -197,6 +197,10 @@ return [
     |
     */
 
-    'attributes' => [],
+    'attributes' => [
+        'service_id' => 'requested service',
+        'preferred_contact' => 'preferred contact method',
+        'attachments.*' => 'attachment',
+    ],
 
 ];

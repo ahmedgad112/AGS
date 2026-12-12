@@ -111,3 +111,12 @@ test('the inbox is for permitted staff and a lead status can change', function (
     $this->put(route('admin.leads.update', $lead), ['status' => 'contacted'])->assertSessionHasNoErrors();
     expect($lead->refresh()->status->value)->toBe('contacted');
 });
+
+test('form errors are fully Arabic for an Arabic visitor', function () {
+    $this->withUnencryptedCookie('locale', 'ar')
+        ->post(route('site.request.store'), leadPayload(['description' => '', 'phone' => 'abc']))
+        ->assertSessionHasErrors([
+            'description' => 'حقل وصف المشروع مطلوب.',
+            'phone' => 'صيغة الهاتف غير صحيحة.',
+        ]);
+});

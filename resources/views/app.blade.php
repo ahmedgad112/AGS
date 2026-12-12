@@ -51,7 +51,7 @@
         @endif
 
         <x-inertia::head>
-            <title>{{ config('app.name', 'Laravel') }}</title>
+            <title>{{ empty($page['props']['seo']['title']) ? '' : $page['props']['seo']['title'].' - ' }}{{ config('app.name', 'Laravel') }}</title>
         </x-inertia::head>
     </head>
     <body class="font-sans antialiased">
