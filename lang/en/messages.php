@@ -75,6 +75,18 @@ return [
         'department_saved' => 'Department added.',
         'department_deleted' => 'Department deleted.',
     ],
+    'projects' => [
+        'saved' => 'Project saved.',
+        'archived' => 'Project archived.',
+        'portfolio_draft' => 'Portfolio draft created. Review it before publishing.',
+        'not_staff' => 'Choose an active staff account.',
+    ],
+    'assigned' => [
+        'project_subject' => 'You were assigned to a project',
+        'project_line' => 'You were added to the project :title.',
+        'task_subject' => 'A task was assigned to you',
+        'task_line' => 'You were assigned the task :title.',
+    ],
     'settings' => ['updated' => 'Settings saved.'],
     'profile' => ['updated' => 'Profile updated.', 'password' => 'Password updated.'],
 ];

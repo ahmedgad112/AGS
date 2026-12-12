@@ -9,6 +9,8 @@ use App\Http\Controllers\Admin\DepartmentController;
 use App\Http\Controllers\Admin\EmployeeController;
 use App\Http\Controllers\Admin\LeadController;
 use App\Http\Controllers\Admin\MessageController;
+use App\Http\Controllers\Admin\MilestoneController;
+use App\Http\Controllers\Admin\ProjectController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\UserController;
@@ -82,6 +84,29 @@ Route::middleware(['auth', 'verified', 'can:'.Permission::AdminAccess->value])
         Route::middleware('can:'.Permission::EmployeesUpdate->value)->group(function () {
             Route::post('departments', [DepartmentController::class, 'store'])->name('departments.store');
             Route::delete('departments/{department}', [DepartmentController::class, 'destroy'])->name('departments.destroy');
+        });
+
+        // The permission opens the door; a policy then checks the particular project.
+        Route::middleware('can:'.Permission::ProjectsView->value)->prefix('projects')->name('projects.')->group(function () {
+            Route::controller(ProjectController::class)->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::get('create', 'create')->middleware('can:'.Permission::ProjectsCreate->value)->name('create');
+                Route::post('/', 'store')->middleware('can:'.Permission::ProjectsCreate->value)->name('store');
+                Route::get('{project}', 'show')->name('show');
+                Route::get('{project}/edit', 'edit')->name('edit');
+                Route::put('{project}', 'update')->name('update');
+                Route::delete('{project}', 'destroy')->name('destroy');
+                Route::put('{project}/progress', 'progress')->name('progress');
+                Route::post('{project}/updates', 'storeUpdate')->name('updates.store');
+                Route::post('{project}/files', 'storeFile')->name('files.store');
+                Route::get('{project}/files/{attachment}', 'downloadFile')->name('files.download');
+                Route::post('{project}/portfolio', 'publish')->name('portfolio');
+            });
+            Route::controller(MilestoneController::class)->group(function () {
+                Route::post('{project}/milestones', 'store')->name('milestones.store');
+                Route::put('{project}/milestones/{milestone}', 'update')->name('milestones.update');
+                Route::delete('{project}/milestones/{milestone}', 'destroy')->name('milestones.destroy');
+            });
         });
 
         Route::get('settings', [SettingController::class, 'edit'])

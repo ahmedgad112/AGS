@@ -75,6 +75,18 @@ return [
         'department_saved' => 'تمت إضافة القسم.',
         'department_deleted' => 'تم حذف القسم.',
     ],
+    'projects' => [
+        'saved' => 'تم حفظ المشروع.',
+        'archived' => 'تمت أرشفة المشروع.',
+        'portfolio_draft' => 'أُنشئت مسودة في معرض الأعمال. راجعها قبل النشر.',
+        'not_staff' => 'اختر حساب موظف نشط.',
+    ],
+    'assigned' => [
+        'project_subject' => 'تمت إضافتك إلى مشروع',
+        'project_line' => 'تمت إضافتك إلى المشروع :title.',
+        'task_subject' => 'أُسندت إليك مهمة',
+        'task_line' => 'أُسندت إليك المهمة :title.',
+    ],
     'settings' => ['updated' => 'تم حفظ الإعدادات.'],
     'profile' => ['updated' => 'تم تحديث الملف الشخصي.', 'password' => 'تم تحديث كلمة المرور.'],
 ];
