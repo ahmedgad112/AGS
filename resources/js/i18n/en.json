@@ -26,7 +26,6 @@
         "home": "Home"
     },
     "nav": {
-        "platform": "Platform",
         "dashboard": "Dashboard",
         "users": "Users",
         "roles": "Roles and permissions",
@@ -42,7 +41,14 @@
         "clients": "Clients",
         "employees": "Employees",
         "projects": "Projects",
-        "tasks": "Tasks"
+        "tasks": "Tasks",
+        "groups": {
+            "work": "Work",
+            "customers": "Customers",
+            "team": "Team and access",
+            "website": "Website",
+            "system": "System"
+        }
     },
     "auth": {
         "login_title": "Log in to your account",

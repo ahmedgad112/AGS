@@ -11,4 +11,13 @@ export type NavItem = {
     href: NonNullable<InertiaLinkProps['href']>;
     icon?: LucideIcon;
     isActive?: boolean;
+    /** Path prefix: any page under it marks the item as current. */
+    section?: string;
+};
+
+export type NavGroup = {
+    key: string;
+    /** Translation key of the heading; a group without one is always open. */
+    label?: string;
+    items: NavItem[];
 };

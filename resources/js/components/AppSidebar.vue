@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
 import {
-    Globe,
     Briefcase,
-    FolderKanban,
-    ListTodo,
     Contact,
+    FolderKanban,
+    Globe,
     Inbox,
     LayoutGrid,
+    ListTodo,
     Mail,
     PanelsTopLeft,
     ScrollText,
@@ -34,106 +34,155 @@ import { dashboard, home } from '@/routes';
 import { dashboard as adminDashboard } from '@/routes/admin';
 import { index as auditLogs } from '@/routes/admin/audit-logs';
 import { index as clients } from '@/routes/admin/clients';
-import { index as employees } from '@/routes/admin/employees';
 import { index as content } from '@/routes/admin/content';
+import { index as employees } from '@/routes/admin/employees';
 import { index as leads } from '@/routes/admin/leads';
 import { index as messages } from '@/routes/admin/messages';
 import { index as projects } from '@/routes/admin/projects';
-import { index as tasks } from '@/routes/admin/tasks';
 import { index as roles } from '@/routes/admin/roles';
 import { edit as companySettings } from '@/routes/admin/settings';
+import { index as tasks } from '@/routes/admin/tasks';
 import { index as users } from '@/routes/admin/users';
-import type { NavItem } from '@/types';
+import type { NavGroup, NavItem } from '@/types';
 
-const { t, locale } = useI18n();
+const { locale } = useI18n();
 const can = useCan();
 const page = usePage();
 
-const items = computed<NavItem[]>(() => {
+type Entry = NavItem & { permission?: string };
+
+const groups = computed<NavGroup[]>(() => {
     const isStaff = page.props.auth.permissions.includes('admin.access');
 
-    return [
+    const all: { key: string; label?: string; items: Entry[] }[] = [
         {
-            title: t('nav.dashboard'),
-            href: isStaff ? adminDashboard() : dashboard(),
-            icon: LayoutGrid,
-            permission: null,
+            key: 'home',
+            items: [
+                {
+                    title: 'nav.dashboard',
+                    href: isStaff ? adminDashboard() : dashboard(),
+                    icon: LayoutGrid,
+                },
+            ],
         },
         {
-            title: t('nav.projects'),
-            href: projects(),
-            icon: FolderKanban,
-            permission: 'projects.view',
+            key: 'work',
+            label: 'nav.groups.work',
+            items: [
+                {
+                    title: 'nav.projects',
+                    href: projects(),
+                    section: '/admin/projects',
+                    icon: FolderKanban,
+                    permission: 'projects.view',
+                },
+                {
+                    title: 'nav.tasks',
+                    href: tasks(),
+                    section: '/admin/tasks',
+                    icon: ListTodo,
+                    permission: 'projects.view',
+                },
+            ],
         },
         {
-            title: t('nav.tasks'),
-            href: tasks(),
-            icon: ListTodo,
-            permission: 'projects.view',
+            key: 'customers',
+            label: 'nav.groups.customers',
+            items: [
+                {
+                    title: 'nav.clients',
+                    href: clients(),
+                    section: '/admin/clients',
+                    icon: Contact,
+                    permission: 'clients.view',
+                },
+                {
+                    title: 'nav.leads',
+                    href: leads(),
+                    section: '/admin/leads',
+                    icon: Inbox,
+                    permission: 'leads.view',
+                },
+                {
+                    title: 'nav.messages',
+                    href: messages(),
+                    section: '/admin/messages',
+                    icon: Mail,
+                    permission: 'leads.view',
+                },
+            ],
         },
         {
-            title: t('nav.clients'),
-            href: clients(),
-            icon: Contact,
-            permission: 'clients.view',
+            key: 'team',
+            label: 'nav.groups.team',
+            items: [
+                {
+                    title: 'nav.employees',
+                    href: employees(),
+                    section: '/admin/employees',
+                    icon: Briefcase,
+                    permission: 'employees.view',
+                },
+                {
+                    title: 'nav.users',
+                    href: users(),
+                    section: '/admin/users',
+                    icon: Users,
+                    permission: 'users.view',
+                },
+                {
+                    title: 'nav.roles',
+                    href: roles(),
+                    section: '/admin/roles',
+                    icon: ShieldCheck,
+                    permission: 'roles.view',
+                },
+            ],
         },
         {
-            title: t('nav.employees'),
-            href: employees(),
-            icon: Briefcase,
-            permission: 'employees.view',
+            key: 'website',
+            label: 'nav.groups.website',
+            items: [
+                {
+                    title: 'nav.content',
+                    href: content('services'),
+                    section: '/admin/content',
+                    icon: PanelsTopLeft,
+                    permission: 'content.view',
+                },
+                { title: 'nav.view_site', href: home(), icon: Globe },
+            ],
         },
         {
-            title: t('nav.content'),
-            href: content('services'),
-            icon: PanelsTopLeft,
-            permission: 'content.view',
+            key: 'system',
+            label: 'nav.groups.system',
+            items: [
+                {
+                    title: 'nav.company_settings',
+                    href: companySettings(),
+                    section: '/admin/settings',
+                    icon: Settings2,
+                    permission: 'settings.view',
+                },
+                {
+                    title: 'nav.audit_log',
+                    href: auditLogs(),
+                    section: '/admin/audit-logs',
+                    icon: ScrollText,
+                    permission: 'audit.view',
+                },
+            ],
         },
-        {
-            title: t('nav.leads'),
-            href: leads(),
-            icon: Inbox,
-            permission: 'leads.view',
-        },
-        {
-            title: t('nav.messages'),
-            href: messages(),
-            icon: Mail,
-            permission: 'leads.view',
-        },
-        {
-            title: t('nav.users'),
-            href: users(),
-            icon: Users,
-            permission: 'users.view',
-        },
-        {
-            title: t('nav.roles'),
-            href: roles(),
-            icon: ShieldCheck,
-            permission: 'roles.view',
-        },
-        {
-            title: t('nav.company_settings'),
-            href: companySettings(),
-            icon: Settings2,
-            permission: 'settings.view',
-        },
-        {
-            title: t('nav.audit_log'),
-            href: auditLogs(),
-            icon: ScrollText,
-            permission: 'audit.view',
-        },
-        {
-            title: t('nav.view_site'),
-            href: home(),
-            icon: Globe,
-            permission: null,
-        },
-    ].filter(
-        (item) => item.permission === null || (isStaff && can(item.permission)),
-    );
+    ];
+
+    return all
+        .map((group) => ({
+            ...group,
+            items: group.items.filter(
+                (item) => !item.permission || (isStaff && can(item.permission)),
+            ),
+        }))
+        .filter((group) => group.items.length > 0);
 });
 </script>
 
@@ -155,8 +204,11 @@ const items = computed<NavItem[]>(() => {
             </SidebarMenu>
         </SidebarHeader>
 
-        <SidebarContent>
-            <NavMain :items="items" />
+        <!-- The icon rail scrolls too, so nothing is cut off on short screens. -->
+        <SidebarContent
+            class="gap-3 [scrollbar-width:thin] group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:overflow-y-auto"
+        >
+            <NavMain :groups="groups" />
         </SidebarContent>
 
         <SidebarFooter>
