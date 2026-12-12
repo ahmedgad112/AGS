@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ImpersonationBanner from '@/components/ImpersonationBanner.vue';
 import { Link, usePage } from '@inertiajs/vue3';
 import { Menu, MessageCircle, X } from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
@@ -41,6 +42,7 @@ const contactRows = computed(() =>
 
 <template>
     <div class="flex min-h-svh flex-col bg-background text-foreground">
+        <ImpersonationBanner />
         <header
             class="sticky top-0 z-30 border-b bg-background/90 backdrop-blur"
         >

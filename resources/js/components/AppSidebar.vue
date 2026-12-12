@@ -11,6 +11,7 @@ import {
     ListTodo,
     Mail,
     PanelsTopLeft,
+    Receipt,
     ScrollText,
     Settings2,
     ShieldCheck,
@@ -37,6 +38,7 @@ import { index as auditLogs } from '@/routes/admin/audit-logs';
 import { index as clients } from '@/routes/admin/clients';
 import { index as content } from '@/routes/admin/content';
 import { index as employees } from '@/routes/admin/employees';
+import { index as invoices } from '@/routes/admin/invoices';
 import { index as leads } from '@/routes/admin/leads';
 import { index as messages } from '@/routes/admin/messages';
 import { index as partners } from '@/routes/admin/partners';
@@ -91,6 +93,19 @@ const groups = computed<NavGroup[]>(() => {
                     section: '/admin/tasks',
                     icon: ListTodo,
                     permission: 'projects.view',
+                },
+            ],
+        },
+        {
+            key: 'money',
+            label: 'nav.groups.money',
+            items: [
+                {
+                    title: 'nav.invoices',
+                    href: invoices(),
+                    section: '/admin/invoices',
+                    icon: Receipt,
+                    permission: 'invoices.view',
                 },
             ],
         },

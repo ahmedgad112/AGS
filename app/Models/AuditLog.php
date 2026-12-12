@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['user_id', 'event', 'auditable_type', 'auditable_id', 'old_values', 'new_values', 'ip_address'])]
+#[Fillable(['user_id', 'event', 'auditable_type', 'auditable_id', 'old_values', 'new_values', 'ip_address', 'impersonator_id'])]
 class AuditLog extends Model
 {
     public const UPDATED_AT = null;
@@ -15,6 +15,18 @@ class AuditLog extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /** @return BelongsTo<User, $this> */
+    public function impersonator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'impersonator_id');
+    }
+
+    /** The real person behind the request, when they are signed in as someone else. */
+    private static function actingBehind(): ?int
+    {
+        return request()->hasSession() ? request()->session()->get('impersonator_id') : null;
     }
 
     /** @return array<string, string> */
@@ -37,6 +49,7 @@ class AuditLog extends Model
             'auditable_id' => null,
             'new_values' => $details === [] ? null : $details,
             'ip_address' => request()->ip(),
+            'impersonator_id' => self::actingBehind(),
         ]);
     }
 
@@ -56,6 +69,7 @@ class AuditLog extends Model
             'old_values' => $old,
             'new_values' => $new,
             'ip_address' => request()->ip(),
+            'impersonator_id' => self::actingBehind(),
         ]);
     }
 }

@@ -49,6 +49,7 @@ class HandleInertiaRequests extends Middleware
                     ? array_values(array_filter(Permission::values(), fn (string $permission): bool => $request->user()->can($permission)))
                     : [],
             ],
+            'impersonating' => fn (): ?string => $request->hasSession() && $request->session()->has('impersonator_id') ? $request->user()?->name : null,
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
     }

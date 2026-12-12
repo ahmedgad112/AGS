@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ImpersonationBanner from '@/components/ImpersonationBanner.vue';
 import { Link } from '@inertiajs/vue3';
 import BrandLogo from '@/components/BrandLogo.vue';
 import LanguageSwitcher from '@/components/LanguageSwitcher.vue';
@@ -15,6 +16,7 @@ defineProps<{
     <div
         class="relative flex min-h-svh flex-col items-center justify-center gap-6 bg-background p-6 md:p-10"
     >
+        <ImpersonationBanner />
         <div class="absolute end-4 top-4 flex items-center gap-1">
             <LanguageSwitcher />
             <ThemeToggle />

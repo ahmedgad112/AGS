@@ -32,7 +32,8 @@ class UserController extends Controller
                 ->latest('id')
                 ->paginate(15)
                 ->withQueryString()
-                ->through(fn (User $user): array => [...$this->present($user), 'can_edit' => $request->user()->covers($user)]),
+                ->through(fn (User $user): array => [...$this->present($user), 'can_edit' => $request->user()->covers($user),
+                    'can_impersonate' => $request->user()->canImpersonate($user)]),
         ]);
     }
 

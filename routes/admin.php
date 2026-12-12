@@ -7,15 +7,18 @@ use App\Http\Controllers\Admin\ContentController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DepartmentController;
 use App\Http\Controllers\Admin\EmployeeController;
+use App\Http\Controllers\Admin\InvoiceController;
 use App\Http\Controllers\Admin\LeadController;
 use App\Http\Controllers\Admin\MessageController;
 use App\Http\Controllers\Admin\MilestoneController;
 use App\Http\Controllers\Admin\PartnerController;
+use App\Http\Controllers\Admin\PayoutController;
 use App\Http\Controllers\Admin\ProjectController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\TaskController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\ImpersonationController;
 use App\Http\Middleware\LogActivity;
 use Illuminate\Support\Facades\Route;
 
@@ -25,6 +28,7 @@ Route::middleware(['auth', 'verified', LogActivity::class, 'can:'.Permission::Ad
     ->group(function () {
         Route::get('/', DashboardController::class)->name('dashboard');
 
+        Route::post('users/{user}/impersonate', [ImpersonationController::class, 'start'])->name('users.impersonate');
         Route::resource('users', UserController::class)
             ->only(['index', 'create', 'store', 'edit', 'update'])
             ->middlewareFor('index', 'can:'.Permission::UsersView->value)
@@ -104,6 +108,26 @@ Route::middleware(['auth', 'verified', LogActivity::class, 'can:'.Permission::Ad
                 Route::put('{partner}', 'update')->name('update');
                 Route::delete('{partner}', 'destroy')->name('destroy');
                 Route::put('{partner}/restore', 'restore')->whereNumber('partner')->name('restore');
+            });
+
+        Route::controller(InvoiceController::class)->middleware('can:'.Permission::InvoicesView->value)
+            ->prefix('invoices')->name('invoices.')->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::middleware('can:'.Permission::InvoicesManage->value)->group(function () {
+                    Route::get('create', 'create')->name('create');
+                    Route::post('/', 'store')->name('store');
+                    Route::put('{invoice}/cancel', 'cancel')->name('cancel');
+                    Route::post('{invoice}/payments', 'pay')->name('payments.store');
+                    Route::put('{invoice}/payments/{payment}/void', 'void')->name('payments.void');
+                });
+                Route::get('{invoice}', 'show')->whereNumber('invoice')->name('show');
+            });
+
+        Route::controller(PayoutController::class)
+            ->middleware(['can:'.Permission::InvoicesManage->value, 'can:'.Permission::ProjectsFinancials->value])
+            ->prefix('projects/{project}/payouts')->name('projects.payouts.')->group(function () {
+                Route::post('/', 'store')->name('store');
+                Route::put('{payout}/void', 'void')->name('void');
             });
 
         // The permission opens the door; a policy then checks the particular project.

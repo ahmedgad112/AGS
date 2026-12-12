@@ -11,7 +11,9 @@ use App\Http\Requests\Admin\ProjectRequest;
 use App\Models\Attachment;
 use App\Models\AuditLog;
 use App\Models\Client;
+use App\Models\Invoice;
 use App\Models\Partner;
+use App\Models\PartnerPayout;
 use App\Models\Project;
 use App\Models\ProjectCategory;
 use App\Models\ProjectMilestone;
@@ -21,6 +23,7 @@ use App\Models\Task;
 use App\Models\Technology;
 use App\Models\User;
 use App\Services\AttachmentService;
+use App\Services\FinanceService;
 use App\Services\ProjectService;
 use App\Services\SettingsService;
 use Illuminate\Http\RedirectResponse;
@@ -126,6 +129,7 @@ class ProjectController extends Controller
                 'tasks' => $user->can('manageTasks', $project),
                 'publish' => $user->can(Permission::ContentCreate->value),
             ],
+            'money' => $user->can(Permission::InvoicesView->value) ? $this->money($project, $user) : null,
             'milestones' => $project->milestones()->with(['responsible:id,name', 'tasks.subtasks'])->orderBy('due_on')->get()
                 ->map(fn (ProjectMilestone $milestone): array => [
                     'id' => $milestone->id,
@@ -303,6 +307,39 @@ class ProjectController extends Controller
                 'technologies' => Technology::orderBy('sort_order')->get(['id', 'name']),
             ],
         ]);
+    }
+
+    /**
+     * Invoices for this project, and the referring company's share for those who see commissions.
+     *
+     * @return array<string, mixed>
+     */
+    private function money(Project $project, User $user): array
+    {
+        $project->load(['invoices', 'payouts']);
+        $share = $user->can('financials', $project) ? app(FinanceService::class)->share($project) : null;
+
+        return [
+            'invoices' => $project->invoices->sortByDesc('id')->values()->map(fn (Invoice $invoice): array => [
+                'id' => $invoice->id,
+                'code' => $invoice->code,
+                'amount' => $invoice->amount,
+                'paid' => $invoice->paid_total,
+                'remaining' => $invoice->remaining(),
+                'currency' => $invoice->currency,
+                'status' => $invoice->status(),
+            ]),
+            'share' => $share,
+            'payouts' => $share === null ? [] : $project->payouts->sortByDesc('id')->values()
+                ->map(fn (PartnerPayout $payout): array => [
+                    'id' => $payout->id,
+                    'amount' => $payout->amount,
+                    'paid_on' => $payout->paid_on->toDateString(),
+                    'method' => $payout->method->value,
+                    'note' => $payout->note,
+                    'voided' => $payout->voided_at !== null,
+                ]),
+        ];
     }
 
     /**

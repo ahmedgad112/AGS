@@ -54,7 +54,9 @@ class ProjectRequest extends FormRequest
             'due_on' => ['nullable', 'date', 'after_or_equal:start_on'],
             'delivered_on' => ['nullable', 'date'],
             'contract_value' => $money,
-            'currency' => ['required', 'string', 'regex:/^[A-Z]{3}$/'],
+            // Recorded money is in the project's currency, so it cannot change under it.
+            'currency' => ['required', 'string', 'regex:/^[A-Z]{3}$/', ...($project instanceof Project
+                && ($project->invoices()->exists() || $project->payouts()->exists()) ? [Rule::in([$project->currency])] : [])],
             'internal_cost' => $money,
             'live_url' => $link,
             'staging_url' => $link,

@@ -11,6 +11,8 @@ import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import InputError from '@/components/InputError.vue';
+import ProjectMoney from '@/components/ProjectMoney.vue';
+import type { Money } from '@/components/ProjectMoney.vue';
 import SelectBox from '@/components/SelectBox.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -63,6 +65,7 @@ const props = defineProps<{
         due_on: string | null;
         assignees: string[];
     }[];
+    money: Money | null;
     team: { id: number; name: string }[];
     updates: {
         id: number;
@@ -98,6 +101,7 @@ const { date, dateTime, number } = useFormat();
 
 const tabs = [
     'overview',
+    ...(props.money ? (['money'] as const) : []),
     'milestones',
     'tasks',
     'team',
@@ -441,6 +445,13 @@ const publish = () => router.post(portfolio.url(props.project.id));
                 <InputError class="w-full" :message="override.errors.reason" />
             </form>
         </template>
+
+        <ProjectMoney
+            v-if="money && tab === 'money'"
+            :project-id="project.id"
+            :currency="project.currency"
+            :money="money"
+        />
 
         <template v-else-if="tab === 'milestones'">
             <ul v-if="milestones.length" class="divide-y rounded-lg border">

@@ -90,6 +90,14 @@ return [
         'archived' => 'Company archived.',
         'restored' => 'Company restored.',
     ],
+    'invoices' => [
+        'issued' => 'Invoice issued.',
+        'cancelled' => 'Invoice cancelled.',
+        'paid' => 'Payment recorded.',
+        'voided' => 'Record voided.',
+        'has_payments' => 'Void its payments first.',
+        'too_much' => 'Only :amount remains.',
+    ],
     'assigned' => [
         'project_subject' => 'You were assigned to a project',
         'project_line' => 'You were added to the project :title.',

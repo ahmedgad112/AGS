@@ -60,6 +60,7 @@ class EmployeeController extends Controller
     public function show(Request $request, Employee $employee): Response
     {
         return Inertia::render('admin/employees/Show', [
+            'impersonate' => request()->user()->canImpersonate($employee->user) ? $employee->user->id : null,
             'employee' => $this->details($employee, $request),
             'canManage' => $request->user()->covers($employee->user),
             'workload' => $this->workload($employee->user_id),

@@ -49,9 +49,11 @@
             "customers": "Customers",
             "team": "Team and access",
             "website": "Website",
-            "system": "System"
+            "system": "System",
+            "money": "Money"
         },
-        "partners": "Referral companies"
+        "partners": "Referral companies",
+        "invoices": "Invoices"
     },
     "auth": {
         "login_title": "Log in to your account",
@@ -208,7 +210,8 @@
             "clients": "Clients",
             "employees": "Employees",
             "projects": "Projects",
-            "tasks": "Tasks"
+            "tasks": "Tasks",
+            "invoices": "Invoices"
         },
         "abilities": {
             "access": "Access the admin area",
@@ -219,7 +222,7 @@
             "publish": "Publish",
             "export": "Export",
             "invite": "Invite to portal",
-            "financials": "Salaries",
+            "financials": "Money and salaries",
             "view_all": "See all projects",
             "manage_progress": "Set progress by hand",
             "manage": "Manage"
@@ -285,7 +288,9 @@
             "password_reset": "Password reset",
             "members_changed": "Team changed",
             "technologies_changed": "Technologies changed",
-            "assignees_changed": "Assignees changed"
+            "assignees_changed": "Assignees changed",
+            "impersonation_started": "Signed in as another user",
+            "impersonation_stopped": "Returned from another user"
         },
         "subjects": {
             "User": "User",
@@ -675,7 +680,8 @@
             "team": "Team",
             "timeline": "Timeline",
             "files": "Files",
-            "activity": "Activity"
+            "activity": "Activity",
+            "money": "Payments"
         },
         "statuses": {
             "new": "New",
@@ -792,5 +798,56 @@
         },
         "archive_title": "Archive this company?",
         "archive_description": "“{name}” can no longer be chosen. Its projects keep it, and you can restore it."
+    },
+    "invoices": {
+        "title": "Invoices",
+        "new": "New invoice",
+        "empty": "No invoices yet",
+        "search": "Search by number, project or client",
+        "all": "All",
+        "total": "Total",
+        "paid": "Paid",
+        "remaining": "Remaining",
+        "payments": "Payments",
+        "no_payments": "No payments yet",
+        "add_payment": "Record a payment",
+        "add_payout": "Record a payment to the company",
+        "share": "The company's share",
+        "shares_due": "Still owed to referral companies",
+        "cancel": "Cancel invoice",
+        "cancel_title": "Why is this invoice cancelled?",
+        "void": "Void",
+        "void_title": "Why is this record void?",
+        "voided": "Voided",
+        "reason": "Reason",
+        "statuses": {
+            "unpaid": "Unpaid",
+            "partial": "Partly paid",
+            "paid": "Paid",
+            "overdue": "Overdue",
+            "cancelled": "Cancelled"
+        },
+        "methods": {
+            "cash": "Cash",
+            "bank_transfer": "Bank transfer",
+            "vodafone_cash": "Vodafone Cash",
+            "instapay": "InstaPay",
+            "other": "Other"
+        },
+        "fields": {
+            "project_id": "Project",
+            "amount": "Amount",
+            "issued_on": "Issue date",
+            "due_on": "Due date",
+            "paid_on": "Payment date",
+            "method": "Method",
+            "note": "Notes"
+        }
+    },
+    "impersonation": {
+        "start": "Sign in as",
+        "banner": "You are signed in as {name}",
+        "leave": "Back to my account",
+        "by": "by {name}"
     }
 }

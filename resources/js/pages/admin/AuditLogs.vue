@@ -12,6 +12,7 @@ import type { Paginated } from '@/types';
 type Entry = {
     id: number;
     user: string | null;
+    impersonator: string | null;
     event: string;
     subject: string;
     subject_id: number | null;
@@ -132,7 +133,15 @@ const { dateTime } = useFormat();
                             class="flex flex-wrap items-center justify-between gap-2"
                         >
                             <span class="font-medium">
-                                {{ entry.user ?? $t('audit.system') }} ·
+                                {{ entry.user ?? $t('audit.system') }}
+                                <template v-if="entry.impersonator">
+                                    ({{
+                                        $t('impersonation.by', {
+                                            name: entry.impersonator,
+                                        })
+                                    }})
+                                </template>
+                                ·
                                 {{ $t(`audit.events.${entry.event}`) }} ·
                                 <template v-if="entry.subject_id">
                                     {{ $t(`audit.subjects.${entry.subject}`) }}

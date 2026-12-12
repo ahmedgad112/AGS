@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { router } from '@inertiajs/vue3';
+import { impersonate as impersonateUser } from '@/routes/admin/users';
 import { Head, Link } from '@inertiajs/vue3';
 import { Pencil } from '@lucide/vue';
 import { computed } from 'vue';
@@ -9,6 +11,7 @@ import { useFormat } from '@/composables/useFormat';
 import { avatar, edit, index } from '@/routes/admin/employees';
 
 const props = defineProps<{
+    impersonate: number | null;
     employee: Record<string, any> & { id: number };
     canManage: boolean;
     workload: Record<string, number | string>;
@@ -85,6 +88,13 @@ const rows = computed(() =>
                     </p>
                 </div>
             </div>
+            <Button
+                v-if="impersonate"
+                variant="outline"
+                @click="router.post(impersonateUser.url(impersonate))"
+            >
+                {{ $t('impersonation.start') }}
+            </Button>
             <Button
                 v-if="can('employees.update') && canManage"
                 variant="outline"

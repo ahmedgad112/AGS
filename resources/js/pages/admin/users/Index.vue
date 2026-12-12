@@ -1,6 +1,7 @@
 <script setup lang="ts">
+import { impersonate } from '@/routes/admin/users';
 import { Head, Link, router } from '@inertiajs/vue3';
-import { Pencil, Plus } from '@lucide/vue';
+import { LogIn, Pencil, Plus } from '@lucide/vue';
 import { useDebounceFn } from '@vueuse/core';
 import { ref } from 'vue';
 import DataPagination from '@/components/DataPagination.vue';
@@ -19,6 +20,7 @@ type Row = {
     is_active: boolean;
     roles: string[];
     can_edit: boolean;
+    can_impersonate: boolean;
 };
 
 const props = defineProps<{
@@ -130,6 +132,16 @@ const applySearch = useDebounceFn(() => {
                             </Badge>
                         </td>
                         <td class="p-3 text-end">
+                            <Button
+                                v-if="user.can_impersonate"
+                                variant="ghost"
+                                size="icon"
+                                :aria-label="$t('impersonation.start')"
+                                :title="$t('impersonation.start')"
+                                @click="router.post(impersonate.url(user.id))"
+                            >
+                                <LogIn class="size-4" />
+                            </Button>
                             <Button
                                 v-if="can('users.update') && user.can_edit"
                                 variant="ghost"

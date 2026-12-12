@@ -88,6 +88,12 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
             && $this->holdsAll($other->getAllPermissions()->pluck('name')->all());
     }
 
+    /** Only a Super Admin signs in as others, and never as a peer, a disabled account or themselves. */
+    public function canImpersonate(User $other): bool
+    {
+        return $this->isSuperAdmin() && $other->id !== $this->id && $other->is_active && ! $other->isSuperAdmin();
+    }
+
     /** @param  array<int, string>  $permissions */
     public function holdsAll(array $permissions): bool
     {

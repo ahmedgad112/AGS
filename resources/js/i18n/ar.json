@@ -49,9 +49,11 @@
             "customers": "العملاء",
             "team": "الفريق والصلاحيات",
             "website": "الموقع",
-            "system": "النظام"
+            "system": "النظام",
+            "money": "الحسابات"
         },
-        "partners": "شركات الإحالة"
+        "partners": "شركات الإحالة",
+        "invoices": "الفواتير"
     },
     "auth": {
         "login_title": "تسجيل الدخول إلى حسابك",
@@ -208,7 +210,8 @@
             "clients": "العملاء",
             "employees": "الموظفون",
             "projects": "المشاريع",
-            "tasks": "المهام"
+            "tasks": "المهام",
+            "invoices": "الفواتير"
         },
         "abilities": {
             "access": "دخول لوحة الإدارة",
@@ -219,7 +222,7 @@
             "publish": "نشر",
             "export": "تصدير",
             "invite": "دعوة للبوابة",
-            "financials": "الرواتب",
+            "financials": "الماليات والمرتبات",
             "view_all": "رؤية كل المشاريع",
             "manage_progress": "تحديد الإنجاز يدوياً",
             "manage": "إدارة"
@@ -285,7 +288,9 @@
             "password_reset": "تغيير كلمة المرور",
             "members_changed": "تغيير الفريق",
             "technologies_changed": "تغيير التقنيات",
-            "assignees_changed": "تغيير المسؤولين"
+            "assignees_changed": "تغيير المسؤولين",
+            "impersonation_started": "دخل بحساب مستخدم آخر",
+            "impersonation_stopped": "رجع من حساب مستخدم آخر"
         },
         "subjects": {
             "User": "مستخدم",
@@ -675,7 +680,8 @@
             "team": "الفريق",
             "timeline": "الخط الزمني",
             "files": "الملفات",
-            "activity": "النشاط"
+            "activity": "النشاط",
+            "money": "الحسابات"
         },
         "statuses": {
             "new": "جديد",
@@ -792,5 +798,56 @@
         },
         "archive_title": "أرشفة الشركة دي؟",
         "archive_description": "مش هتقدر تختار «{name}» لمشاريع جديدة. مشاريعها بتفضل زي ما هي، وتقدر ترجّعها."
+    },
+    "invoices": {
+        "title": "الفواتير",
+        "new": "فاتورة جديدة",
+        "empty": "مفيش فواتير لسه",
+        "search": "بحث برقم الفاتورة أو المشروع أو العميل",
+        "all": "الكل",
+        "total": "الإجمالي",
+        "paid": "المدفوع",
+        "remaining": "الباقي",
+        "payments": "الدفعات",
+        "no_payments": "مفيش دفعات لسه",
+        "add_payment": "تسجيل دفعة",
+        "add_payout": "تسجيل دفعة للشركة",
+        "share": "نصيب الشركة",
+        "shares_due": "مستحقات لسه للشركات",
+        "cancel": "إلغاء الفاتورة",
+        "cancel_title": "الفاتورة اتلغت ليه؟",
+        "void": "إلغاء",
+        "void_title": "التسجيل ده بيتلغي ليه؟",
+        "voided": "ملغي",
+        "reason": "السبب",
+        "statuses": {
+            "unpaid": "لسه متدفعتش",
+            "partial": "مدفوعة جزئياً",
+            "paid": "مدفوعة",
+            "overdue": "متأخرة",
+            "cancelled": "ملغية"
+        },
+        "methods": {
+            "cash": "كاش",
+            "bank_transfer": "تحويل بنكي",
+            "vodafone_cash": "فودافون كاش",
+            "instapay": "إنستاباي",
+            "other": "أخرى"
+        },
+        "fields": {
+            "project_id": "المشروع",
+            "amount": "المبلغ",
+            "issued_on": "تاريخ الفاتورة",
+            "due_on": "تاريخ الاستحقاق",
+            "paid_on": "تاريخ الدفع",
+            "method": "طريقة الدفع",
+            "note": "ملاحظات"
+        }
+    },
+    "impersonation": {
+        "start": "الدخول بحسابه",
+        "banner": "أنت داخل بحساب {name}",
+        "leave": "الرجوع لحسابي",
+        "by": "بواسطة {name}"
     }
 }

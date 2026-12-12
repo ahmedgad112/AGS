@@ -16,7 +16,7 @@ class AuditLogController extends Controller
     private const array KINDS = [
         'visits' => ['visited'],
         'actions' => ['action'],
-        'sign_ins' => ['login', 'logout', 'login_failed', 'lockout', 'password_reset'],
+        'sign_ins' => ['login', 'logout', 'login_failed', 'lockout', 'password_reset', 'impersonation_started', 'impersonation_stopped'],
         'downloads' => ['downloaded'],
     ];
 
@@ -34,7 +34,7 @@ class AuditLogController extends Controller
             'filters' => $filters,
             'kinds' => ['changes', ...array_keys(self::KINDS)],
             'users' => User::orderBy('name')->get(['id', 'name']),
-            'logs' => Inertia::defer(fn () => AuditLog::with('user:id,name')
+            'logs' => Inertia::defer(fn () => AuditLog::with(['user:id,name', 'impersonator:id,name'])
                 ->when($filters['kind'] === 'changes', fn (Builder $query) => $query->whereNotIn('event', array_merge(...array_values(self::KINDS))))
                 ->when(self::KINDS[$filters['kind']] ?? null, fn (Builder $query, array $events) => $query->whereIn('event', $events))
                 ->when($filters['user'], fn (Builder $query, int|string $user) => $query->where('user_id', $user))
@@ -48,6 +48,7 @@ class AuditLogController extends Controller
                 ->through(fn (AuditLog $log): array => [
                     'id' => $log->id,
                     'user' => $log->user?->name,
+                    'impersonator' => $log->impersonator?->name,
                     'event' => $log->event,
                     'subject' => class_basename($log->auditable_type),
                     'subject_id' => $log->auditable_id,

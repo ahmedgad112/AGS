@@ -118,6 +118,18 @@ class Project extends Model
         return $this->hasMany(Task::class);
     }
 
+    /** @return HasMany<Invoice, $this> */
+    public function invoices(): HasMany
+    {
+        return $this->hasMany(Invoice::class);
+    }
+
+    /** @return HasMany<PartnerPayout, $this> */
+    public function payouts(): HasMany
+    {
+        return $this->hasMany(PartnerPayout::class);
+    }
+
     /** @return HasMany<ProjectUpdate, $this> */
     public function updates(): HasMany
     {
