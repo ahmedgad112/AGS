@@ -27,4 +27,12 @@ class MessageController extends Controller
 
         return back();
     }
+
+    public function destroy(ContactMessage $message): RedirectResponse
+    {
+        $message->delete();
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('messages.deleted')]);
+
+        return back();
+    }
 }

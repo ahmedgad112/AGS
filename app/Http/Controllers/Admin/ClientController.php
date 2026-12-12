@@ -265,4 +265,22 @@ class ClientController extends Controller
     {
         Inertia::flash('toast', ['type' => 'success', 'message' => __("messages.clients.{$message}")]);
     }
+
+    public function destroyDocument(Client $client, Attachment $attachment, AttachmentService $attachments): RedirectResponse
+    {
+        abort_unless($client->attachments()->whereKey($attachment->id)->exists(), 404);
+        $attachments->delete($attachment);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('messages.deleted')]);
+
+        return back();
+    }
+
+    public function destroyCommunication(Client $client, ClientCommunication $communication): RedirectResponse
+    {
+        abort_unless($client->communications()->whereKey($communication->id)->exists(), 404);
+        $communication->delete();
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('messages.deleted')]);
+
+        return back();
+    }
 }

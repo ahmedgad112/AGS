@@ -41,11 +41,17 @@ class ProjectController extends Controller
         $search = (string) $request->string('search');
         $status = ProjectStatus::tryFrom((string) $request->string('status'));
         $overdue = $request->boolean('overdue');
+        $archived = $request->boolean('archived');
+
+        if ($archived) {
+            Gate::authorize(Permission::ProjectsDelete->value);
+        }
 
         return Inertia::render('admin/projects/Index', [
-            'filters' => ['search' => $search, 'status' => $status->value ?? '', 'overdue' => $overdue],
+            'filters' => ['search' => $search, 'status' => $status->value ?? '', 'overdue' => $overdue, 'archived' => $archived],
             'statuses' => array_column(ProjectStatus::cases(), 'value'),
             'projects' => Project::visibleTo($request->user())->with(['client', 'manager:id,name'])
+                ->when($archived, fn ($query) => $query->onlyTrashed())
                 ->when($status, fn ($query) => $query->where('status', $status))
                 ->when($overdue, fn ($query) => $query->overdue())
                 ->when($search !== '', fn ($query) => $query->where(fn ($query) => $query
@@ -330,5 +336,49 @@ class ProjectController extends Controller
     private function toast(string $message): void
     {
         Inertia::flash('toast', ['type' => 'success', 'message' => __("messages.projects.{$message}")]);
+    }
+
+    public function restore(int $project): RedirectResponse
+    {
+        $project = Project::onlyTrashed()->findOrFail($project);
+        Gate::authorize('delete', $project);
+        $project->restore();
+        $this->toast('restored');
+
+        return to_route('admin.projects.show', $project);
+    }
+
+    public function destroyFile(Project $project, Attachment $attachment, AttachmentService $attachments): RedirectResponse
+    {
+        Gate::authorize('update', $project);
+        abort_unless($project->attachments()->whereKey($attachment->id)->exists(), 404);
+        $attachments->delete($attachment);
+        $this->toast('saved');
+
+        return back();
+    }
+
+    public function updateUpdate(Request $request, Project $project, ProjectUpdate $update): RedirectResponse
+    {
+        Gate::authorize('update', $project);
+        abort_unless($project->updates()->whereKey($update->id)->exists(), 404);
+        $update->update($request->validate([
+            'title' => ['required', 'string', 'max:255'],
+            'body' => ['required', 'string', 'max:10000'],
+            'client_visible' => ['required', 'boolean'],
+        ]));
+        $this->toast('saved');
+
+        return back();
+    }
+
+    public function destroyUpdate(Project $project, ProjectUpdate $update): RedirectResponse
+    {
+        Gate::authorize('update', $project);
+        abort_unless($project->updates()->whereKey($update->id)->exists(), 404);
+        $update->delete();
+        $this->toast('saved');
+
+        return back();
     }
 }

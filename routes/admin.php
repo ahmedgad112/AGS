@@ -15,9 +15,10 @@ use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\TaskController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Middleware\LogActivity;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(['auth', 'verified', 'can:'.Permission::AdminAccess->value])
+Route::middleware(['auth', 'verified', LogActivity::class, 'can:'.Permission::AdminAccess->value])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {
@@ -55,6 +56,10 @@ Route::middleware(['auth', 'verified', 'can:'.Permission::AdminAccess->value])
             Route::put('leads/{lead}', [LeadController::class, 'update'])->name('leads.update');
             Route::put('messages/{message}', [MessageController::class, 'update'])->name('messages.update');
         });
+        Route::middleware('can:'.Permission::LeadsDelete->value)->group(function () {
+            Route::delete('leads/{lead}', [LeadController::class, 'destroy'])->name('leads.destroy');
+            Route::delete('messages/{message}', [MessageController::class, 'destroy'])->name('messages.destroy');
+        });
 
         Route::controller(ClientController::class)->prefix('clients')->name('clients.')->group(function () {
             $can = fn (Permission $permission): string => 'can:'.$permission->value;
@@ -70,6 +75,8 @@ Route::middleware(['auth', 'verified', 'can:'.Permission::AdminAccess->value])
             Route::put('{client}', 'update')->middleware($can(Permission::ClientsUpdate))->name('update');
             Route::post('{client}/communications', 'storeCommunication')->middleware($can(Permission::ClientsUpdate))->name('communications.store');
             Route::post('{client}/documents', 'storeDocument')->middleware($can(Permission::ClientsUpdate))->name('documents.store');
+            Route::delete('{client}/documents/{attachment}', 'destroyDocument')->middleware($can(Permission::ClientsUpdate))->name('documents.destroy');
+            Route::delete('{client}/communications/{communication}', 'destroyCommunication')->middleware($can(Permission::ClientsUpdate))->name('communications.destroy');
             Route::post('{client}/invite', 'invite')->middleware($can(Permission::ClientsInvite))->name('invite');
             Route::delete('{client}', 'destroy')->middleware($can(Permission::ClientsDelete))->name('destroy');
             Route::put('{client}/restore', 'restore')->middleware($can(Permission::ClientsDelete))->name('restore');
@@ -84,6 +91,7 @@ Route::middleware(['auth', 'verified', 'can:'.Permission::AdminAccess->value])
             ->middleware('can:'.Permission::EmployeesView->value)->name('employees.avatar');
         Route::middleware('can:'.Permission::EmployeesUpdate->value)->group(function () {
             Route::post('departments', [DepartmentController::class, 'store'])->name('departments.store');
+            Route::put('departments/{department}', [DepartmentController::class, 'update'])->name('departments.update');
             Route::delete('departments/{department}', [DepartmentController::class, 'destroy'])->name('departments.destroy');
         });
 
@@ -102,6 +110,10 @@ Route::middleware(['auth', 'verified', 'can:'.Permission::AdminAccess->value])
                 Route::post('{project}/files', 'storeFile')->name('files.store');
                 Route::get('{project}/files/{attachment}', 'downloadFile')->name('files.download');
                 Route::post('{project}/portfolio', 'publish')->name('portfolio');
+                Route::put('{project}/restore', 'restore')->whereNumber('project')->name('restore');
+                Route::delete('{project}/files/{attachment}', 'destroyFile')->name('files.destroy');
+                Route::put('{project}/updates/{update}', 'updateUpdate')->name('updates.update');
+                Route::delete('{project}/updates/{update}', 'destroyUpdate')->name('updates.destroy');
             });
             Route::controller(MilestoneController::class)->group(function () {
                 Route::post('{project}/milestones', 'store')->name('milestones.store');
@@ -124,6 +136,9 @@ Route::middleware(['auth', 'verified', 'can:'.Permission::AdminAccess->value])
                 Route::post('{task}/time', 'logTime')->name('time.store');
                 Route::post('{task}/files', 'storeFile')->name('files.store');
                 Route::get('{task}/files/{attachment}', 'downloadFile')->name('files.download');
+                Route::delete('{task}/files/{attachment}', 'destroyFile')->name('files.destroy');
+                Route::delete('{task}/time/{entry}', 'destroyTime')->name('time.destroy');
+                Route::delete('{task}/comments/{comment}', 'destroyComment')->name('comments.destroy');
             });
 
         Route::get('settings', [SettingController::class, 'edit'])

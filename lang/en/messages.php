@@ -5,6 +5,8 @@ return [
         'created' => 'User created. A password setup link has been emailed.',
         'updated' => 'User updated.',
         'has_records' => 'This account is linked to company records and cannot be deleted.',
+        'client_permissions' => 'Client accounts cannot be given permissions.',
+        'permission_needs_view' => 'A permission was chosen without the permission to view that screen.',
         'last_super_admin' => 'The last active Super Admin cannot be removed or deactivated.',
     ],
     'roles' => [
@@ -76,6 +78,7 @@ return [
         'department_deleted' => 'Department deleted.',
     ],
     'projects' => [
+        'restored' => 'Project restored.',
         'saved' => 'Project saved.',
         'archived' => 'Project archived.',
         'portfolio_draft' => 'Portfolio draft created. Review it before publishing.',
@@ -94,6 +97,7 @@ return [
         'cycle' => 'These dependencies would form a loop.',
         'has_subtasks' => 'A task with subtasks cannot become a subtask.',
     ],
+    'deleted' => 'Deleted.',
     'settings' => ['updated' => 'Settings saved.'],
     'profile' => ['updated' => 'Profile updated.', 'password' => 'Password updated.'],
 ];

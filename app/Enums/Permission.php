@@ -23,6 +23,7 @@ enum Permission: string
     case ContentDelete = 'content.delete';
     case LeadsView = 'leads.view';
     case LeadsUpdate = 'leads.update';
+    case LeadsDelete = 'leads.delete';
     case ClientsView = 'clients.view';
     case ClientsCreate = 'clients.create';
     case ClientsUpdate = 'clients.update';
@@ -41,6 +42,26 @@ enum Permission: string
     case ProjectsFinancials = 'projects.financials';
     case ProjectsManageProgress = 'projects.manage_progress';
     case TasksManage = 'tasks.manage';
+
+    /**
+     * What a person also needs before this permission can be used at all: the admin area, and
+     * the screen it acts on.
+     *
+     * @return list<string>
+     */
+    public function requires(): array
+    {
+        if ($this === self::AdminAccess) {
+            return [];
+        }
+
+        $resource = explode('.', $this->value)[0];
+        $view = self::tryFrom(($resource === 'tasks' ? 'projects' : $resource).'.view');
+
+        return $view === null || $view === $this
+            ? [self::AdminAccess->value]
+            : [self::AdminAccess->value, $view->value];
+    }
 
     /** @return list<string> */
     public static function values(): array

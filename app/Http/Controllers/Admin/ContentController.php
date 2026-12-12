@@ -37,6 +37,7 @@ class ContentController extends Controller
                         : $record->getAttribute($title),
                     'is_published' => (bool) $record->getAttribute('is_published'),
                     'preview' => $this->previewUrl($type, $record),
+                    'can_delete' => ! $record->getAttribute('is_published') || Gate::allows(Permission::ContentPublish->value),
                 ]),
         ]);
     }

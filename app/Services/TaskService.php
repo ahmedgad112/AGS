@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\TaskStatus;
+use App\Models\AuditLog;
 use App\Models\Task;
 use App\Models\User;
 use App\Notifications\Assigned;
@@ -31,7 +32,12 @@ class TaskService
             }
 
             $task->save();
-            $added = $task->assignees()->sync($assignees)['attached'];
+            $changes = $task->assignees()->sync($assignees);
+            $added = $changes['attached'];
+
+            if ($added !== [] || $changes['detached'] !== []) {
+                AuditLog::record($task, 'assignees_changed', ['removed' => array_values($changes['detached'])], ['added' => array_values($added)]);
+            }
             $task->dependencies()->sync($dependencies);
             $this->setStatus($task, $status);
 

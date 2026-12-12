@@ -9,6 +9,7 @@ use App\Http\Requests\Admin\RoleRequest;
 use App\Models\Role;
 use App\Services\RoleService;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -16,7 +17,7 @@ class RoleController extends Controller
 {
     public function __construct(private RoleService $roles) {}
 
-    public function index(): Response
+    public function index(Request $request): Response
     {
         return Inertia::render('admin/roles/Index', [
             'roles' => Role::with('permissions:id,name')->withCount('users')->orderBy('id')->get()
@@ -25,6 +26,7 @@ class RoleController extends Controller
                     'users_count' => $role->getAttribute('users_count'),
                     'is_default' => $role->isDefault(),
                     'is_locked' => $role->name === RoleName::SuperAdmin->value,
+                    'can_manage' => $request->user()->holdsAll($role->permissions->pluck('name')->all()),
                 ]),
         ]);
     }

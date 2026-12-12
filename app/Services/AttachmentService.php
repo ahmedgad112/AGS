@@ -32,4 +32,10 @@ class AttachmentService
     {
         return Storage::disk(self::DISK)->download($attachment->path, $attachment->original_name);
     }
+
+    public function delete(Attachment $attachment): void
+    {
+        Storage::disk(self::DISK)->delete($attachment->path);
+        $attachment->delete();
+    }
 }

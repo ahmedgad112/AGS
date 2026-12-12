@@ -71,4 +71,12 @@ class LeadController extends Controller
 
         return $attachments->download($attachment);
     }
+
+    public function destroy(Lead $lead): RedirectResponse
+    {
+        $lead->delete();
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('messages.deleted')]);
+
+        return to_route('admin.leads.index');
+    }
 }

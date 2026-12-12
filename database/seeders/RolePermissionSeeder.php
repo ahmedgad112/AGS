@@ -14,7 +14,7 @@ class RolePermissionSeeder extends Seeder
     /**
      * Create missing permissions and default roles. Safe to run again: a default role receives a
      * permission only when it is new to this database, so anything an administrator removed stays
-     * removed. The Admin role always holds everything.
+     * removed. That includes the Admin role, which starts with everything.
      */
     public function run(): void
     {
@@ -31,10 +31,6 @@ class RolePermissionSeeder extends Seeder
             $role = Role::firstOrCreate(['name' => $name->value, 'guard_name' => 'web']);
             $defaults = $this->defaults($name);
             $grant = $role->wasRecentlyCreated ? $defaults : array_values(array_intersect($defaults, $new));
-
-            if ($name === RoleName::Admin) {
-                $grant = Permission::values();
-            }
 
             if ($grant !== []) {
                 $role->givePermissionTo($grant);

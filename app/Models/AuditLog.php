@@ -24,6 +24,23 @@ class AuditLog extends Model
     }
 
     /**
+     * Something a person did that is not a change to one record: a visit, a sign-in, a download.
+     *
+     * @param  array<string, mixed>  $details  Never include secrets or form input.
+     */
+    public static function activity(string $event, array $details = [], ?int $userId = null): void
+    {
+        self::create([
+            'user_id' => $userId ?? auth()->id(),
+            'event' => $event,
+            'auditable_type' => 'Activity',
+            'auditable_id' => null,
+            'new_values' => $details === [] ? null : $details,
+            'ip_address' => request()->ip(),
+        ]);
+    }
+
+    /**
      * Write one entry. Callers must not pass secret values.
      *
      * @param  array<string, mixed>|null  $old

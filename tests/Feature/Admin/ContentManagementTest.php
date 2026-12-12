@@ -19,14 +19,6 @@ beforeEach(function () {
     $this->admin = User::factory()->create()->assignRole(RoleName::Admin->value);
 });
 
-test('an existing Admin role receives permissions added later', function () {
-    Role::findByName(RoleName::Admin->value)->syncPermissions([Permission::AdminAccess->value]);
-
-    $this->seed(RolePermissionSeeder::class);
-
-    expect(Role::findByName(RoleName::Admin->value)->hasPermissionTo(Permission::ContentView->value))->toBeTrue();
-});
-
 test('seeding content twice keeps edits and invents no testimonials or projects', function () {
     $this->seed(ContentSeeder::class);
     Service::first()->update(['name_en' => 'Edited']);

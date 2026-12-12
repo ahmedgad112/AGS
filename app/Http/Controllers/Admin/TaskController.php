@@ -111,6 +111,7 @@ class TaskController extends Controller
                 'id' => $comment->id,
                 'body' => $comment->body,
                 'user' => $comment->user?->getAttribute('name'),
+                'can_delete' => $request->user()->can('manage', $task) || $comment->getAttribute('user_id') === $request->user()->id,
                 'created_at' => $comment->created_at->toIso8601String(),
             ]),
             'entries' => $task->timeEntries()->with('user:id,name')->latest('worked_on')->get()->map(fn (TimeEntry $entry): array => [
@@ -119,6 +120,7 @@ class TaskController extends Controller
                 'worked_on' => $entry->worked_on->format('Y-m-d'),
                 'note' => $entry->note,
                 'user' => $entry->user?->getAttribute('name'),
+                'can_delete' => $request->user()->can('manage', $task) || $entry->getAttribute('user_id') === $request->user()->id,
             ]),
             'files' => $task->attachments->map(fn (Attachment $file): array => ['id' => $file->id, 'name' => $file->original_name]),
         ]);
@@ -258,5 +260,37 @@ class TaskController extends Controller
     private function toast(string $message): void
     {
         Inertia::flash('toast', ['type' => 'success', 'message' => __("messages.tasks.{$message}")]);
+    }
+
+    public function destroyFile(Task $task, Attachment $attachment, AttachmentService $attachments): RedirectResponse
+    {
+        Gate::authorize('work', $task);
+        abort_unless($task->attachments()->whereKey($attachment->id)->exists(), 404);
+        $attachments->delete($attachment);
+        $this->toast('saved');
+
+        return back();
+    }
+
+    public function destroyTime(Request $request, Task $task, TimeEntry $entry): RedirectResponse
+    {
+        Gate::authorize('view', $task);
+        abort_unless($task->timeEntries()->whereKey($entry->id)->exists(), 404);
+        abort_unless($request->user()->can('manage', $task) || $entry->getAttribute('user_id') === $request->user()->id, 403);
+        $entry->delete();
+        $this->toast('saved');
+
+        return back();
+    }
+
+    public function destroyComment(Request $request, Task $task, TaskComment $comment): RedirectResponse
+    {
+        Gate::authorize('view', $task);
+        abort_unless($task->comments()->whereKey($comment->id)->exists(), 404);
+        abort_unless($request->user()->can('manage', $task) || $comment->getAttribute('user_id') === $request->user()->id, 403);
+        $comment->delete();
+        $this->toast('saved');
+
+        return back();
     }
 }

@@ -43,8 +43,17 @@ class ProjectService
                 $this->changeStatus($project, $status, $note, $actor);
             }
 
-            $added = $project->members()->sync($members)['attached'];
-            $project->technologies()->sync($technologies);
+            $memberChanges = $project->members()->sync($members);
+            $added = $memberChanges['attached'];
+            $technologyChanges = $project->technologies()->sync($technologies);
+
+            if ($added !== [] || $memberChanges['detached'] !== []) {
+                AuditLog::record($project, 'members_changed', ['removed' => array_values($memberChanges['detached'])], ['added' => array_values($added)]);
+            }
+
+            if ($technologyChanges['attached'] !== [] || $technologyChanges['detached'] !== []) {
+                AuditLog::record($project, 'technologies_changed', ['removed' => array_values($technologyChanges['detached'])], ['added' => array_values($technologyChanges['attached'])]);
+            }
 
             if ($project->manager_id && $project->manager_id !== $previousManager) {
                 $added[] = $project->manager_id;

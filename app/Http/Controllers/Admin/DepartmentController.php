@@ -21,6 +21,16 @@ class DepartmentController extends Controller
         return $this->done('department_saved');
     }
 
+    public function update(Request $request, Department $department): RedirectResponse
+    {
+        $department->update($request->validate([
+            'name_en' => ['required', 'string', 'max:255', Rule::unique(Department::class)->ignore($department)],
+            'name_ar' => ['required', 'string', 'max:255'],
+        ]));
+
+        return $this->done('department_saved');
+    }
+
     public function destroy(Department $department): RedirectResponse
     {
         // Employees stay; their department is cleared by the database.

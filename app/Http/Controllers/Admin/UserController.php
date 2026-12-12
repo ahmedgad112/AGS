@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\Permission;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\UserRequest;
 use App\Models\Role;
@@ -31,7 +32,7 @@ class UserController extends Controller
                 ->latest('id')
                 ->paginate(15)
                 ->withQueryString()
-                ->through(fn (User $user): array => $this->present($user)),
+                ->through(fn (User $user): array => [...$this->present($user), 'can_edit' => $request->user()->covers($user)]),
         ]);
     }
 
@@ -64,8 +65,16 @@ class UserController extends Controller
     private function form(?User $user = null): Response
     {
         return Inertia::render('admin/users/Form', [
-            'user' => $user ? $this->present($user->load('roles:id,name')) : null,
+            'user' => $user ? [
+                ...$this->present($user->load('roles:id,name')),
+                'permissions' => $user->getDirectPermissions()->pluck('name'),
+            ] : null,
             'roles' => Role::orderBy('id')->pluck('name'),
+            'permissions' => Permission::values(),
+            'rolePermissions' => Role::with('permissions:id,name')->get()->mapWithKeys(fn (Role $role): array => [
+                $role->name => $role->name === 'Super Admin' ? Permission::values() : $role->permissions->pluck('name'),
+            ]),
+            'requires' => collect(Permission::cases())->mapWithKeys(fn (Permission $permission): array => [$permission->value => $permission->requires()]),
         ]);
     }
 

@@ -125,11 +125,14 @@ class EmployeeController extends Controller
         ]);
     }
 
-    /** @return list<array{id: int, name: string}> */
+    /** @return list<array{id: int, name: string, name_en: string, name_ar: string}> */
     private function departments(): array
     {
         return array_values(Department::orderBy('name_en')->get()
-            ->map(fn (Department $department): array => ['id' => (int) $department->getKey(), 'name' => (string) $department->translated('name')])
+            ->map(fn (Department $department): array => [
+                'id' => (int) $department->getKey(), 'name' => (string) $department->translated('name'),
+                'name_en' => (string) $department->getAttribute('name_en'), 'name_ar' => (string) $department->getAttribute('name_ar'),
+            ])
             ->all());
     }
 

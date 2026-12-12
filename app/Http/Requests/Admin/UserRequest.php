@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Enums\Permission;
+use App\Enums\RoleName;
 use App\Http\Requests\Concerns\GuardsAccountAccess;
 use App\Models\Role;
 use App\Models\User;
@@ -37,10 +39,12 @@ class UserRequest extends FormRequest
             'roles' => ['present', 'array'],
             'roles.*' => ['string', Rule::exists(Role::class, 'name')],
             'is_active' => ['required', 'boolean'],
+            'permissions' => ['sometimes', 'array'],
+            'permissions.*' => ['string', Rule::in(Permission::values())],
         ];
     }
 
-    /** @return array{name: string, email: string, roles: array<int, string>, is_active: bool} */
+    /** @return array{name: string, email: string, roles: array<int, string>, is_active: bool, permissions: array<int, string>|null} */
     public function payload(): array
     {
         return [
@@ -48,6 +52,10 @@ class UserRequest extends FormRequest
             'email' => $this->string('email')->toString(),
             'roles' => $this->collect('roles')->map(fn (mixed $name): string => (string) $name)->values()->all(),
             'is_active' => $this->boolean('is_active'),
+            // Null leaves the account's own permissions as they are.
+            'permissions' => $this->has('permissions')
+                ? $this->collect('permissions')->map(fn (mixed $name): string => (string) $name)->unique()->values()->all()
+                : null,
         ];
     }
 
@@ -61,6 +69,38 @@ class UserRequest extends FormRequest
 
             $target = $this->route('user');
             $this->guardAccess($validator, 'roles', $this->input('roles'), $this->boolean('is_active'), $target instanceof User ? $target : null);
+            $this->guardPermissions($validator);
         }];
+    }
+
+    /** Extra permissions on top of the roles: only ones the actor holds, and only usable ones. */
+    private function guardPermissions(Validator $validator): void
+    {
+        $direct = $this->payload()['permissions'] ?? [];
+
+        if ($direct === []) {
+            return;
+        }
+
+        if (in_array(RoleName::Client->value, $this->input('roles'), true)) {
+            $validator->errors()->add('permissions', __('messages.users.client_permissions'));
+
+            return;
+        }
+
+        if (! $this->user()->holdsAll($direct)) {
+            $validator->errors()->add('permissions', __('messages.roles.beyond_your_access'));
+        }
+
+        $held = [...$direct, ...Role::with('permissions')->whereIn('name', $this->input('roles'))->get()
+            ->flatMap(fn (Role $role) => $role->permissions->pluck('name'))->all()];
+
+        foreach ($direct as $name) {
+            if (array_diff(Permission::from($name)->requires(), $held) !== []) {
+                $validator->errors()->add('permissions', __('messages.users.permission_needs_view'));
+
+                return;
+            }
+        }
     }
 }
