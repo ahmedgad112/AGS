@@ -33,7 +33,12 @@
         "company_settings": "إعدادات الشركة",
         "audit_log": "سجل العمليات",
         "account_settings": "إعدادات الحساب",
-        "log_out": "تسجيل الخروج"
+        "log_out": "تسجيل الخروج",
+        "content": "محتوى الموقع",
+        "leads": "طلبات المشاريع",
+        "messages": "الرسائل",
+        "view_site": "عرض الموقع",
+        "menu": "القائمة"
     },
     "auth": {
         "login_title": "تسجيل الدخول إلى حسابك",
@@ -182,14 +187,17 @@
             "users": "المستخدمون",
             "roles": "الأدوار",
             "settings": "إعدادات الشركة",
-            "audit": "سجل العمليات"
+            "audit": "سجل العمليات",
+            "content": "محتوى الموقع",
+            "leads": "الطلبات والرسائل"
         },
         "abilities": {
             "access": "دخول لوحة الإدارة",
             "view": "عرض",
             "create": "إنشاء",
             "update": "تعديل",
-            "delete": "حذف"
+            "delete": "حذف",
+            "publish": "نشر"
         }
     },
     "settings": {
@@ -241,7 +249,18 @@
             "User": "مستخدم",
             "Role": "دور",
             "Setting": "إعداد",
-            "Media": "ملف"
+            "Media": "ملف",
+            "Service": "خدمة",
+            "PortfolioProject": "عمل",
+            "ProjectCategory": "تصنيف",
+            "Technology": "تقنية",
+            "Testimonial": "رأي عميل",
+            "Faq": "سؤال شائع",
+            "TeamMember": "عضو فريق",
+            "Achievement": "إنجاز",
+            "PageSection": "قسم صفحة",
+            "Page": "صفحة",
+            "Lead": "طلب مشروع"
         }
     },
     "dashboard": {
@@ -270,6 +289,162 @@
             "title": "حدث خطأ",
             "text": "حدث خطأ غير متوقع. حاول مرة أخرى."
         },
-        "503": { "title": "صيانة مؤقتة", "text": "سنعود قريباً." }
+        "503": {
+            "title": "صيانة مؤقتة",
+            "text": "سنعود قريباً."
+        }
+    },
+    "site": {
+        "home": "الرئيسية",
+        "about": "من نحن",
+        "services": "خدماتنا",
+        "portfolio": "أعمالنا",
+        "technologies": "التقنيات",
+        "contact": "تواصل معنا",
+        "request": "اطلب مشروعك",
+        "featured_services": "ماذا نقدم",
+        "featured_projects": "من أعمالنا",
+        "achievements": "بالأرقام",
+        "testimonials": "آراء العملاء",
+        "faqs": "الأسئلة الشائعة",
+        "team": "فريقنا",
+        "all_services": "كل الخدمات",
+        "all_projects": "كل المشاريع",
+        "view_work": "شاهد أعمالنا",
+        "features": "المزايا",
+        "objectives": "الأهداف",
+        "challenges": "التحديات",
+        "solutions": "الحلول",
+        "completed": "تاريخ الإنجاز",
+        "client": "العميل",
+        "live": "زيارة المشروع",
+        "source": "الكود المصدري",
+        "gallery": "معرض الصور",
+        "search_projects": "ابحث بالاسم أو التقنية",
+        "all_categories": "الكل",
+        "no_projects": "لا توجد مشاريع منشورة بعد",
+        "preview": "معاينة: هذه الصفحة غير منشورة.",
+        "email": "البريد الإلكتروني",
+        "phone": "الهاتف",
+        "whatsapp": "واتساب",
+        "address": "العنوان",
+        "hours": "مواعيد العمل",
+        "rights": "جميع الحقوق محفوظة."
+    },
+    "form": {
+        "name": "الاسم الكامل",
+        "company": "اسم الشركة",
+        "email": "البريد الإلكتروني",
+        "phone": "رقم الهاتف",
+        "whatsapp": "رقم الواتساب",
+        "service_id": "الخدمة المطلوبة",
+        "project_type": "نوع المشروع",
+        "budget": "الميزانية التقديرية",
+        "expected_delivery": "تاريخ التسليم المتوقع",
+        "description": "وصف المشروع",
+        "attachments": "مرفقات (اختياري)",
+        "attachments_hint": "حتى 5 ملفات: PDF أو Word أو صور أو ZIP، بحد 10 ميجابايت للملف.",
+        "preferred_contact": "وسيلة التواصل المفضلة",
+        "subject": "الموضوع",
+        "message": "الرسالة",
+        "send": "إرسال",
+        "choose": "اختر…"
+    },
+    "content": {
+        "title": "محتوى الموقع",
+        "new": "عنصر جديد",
+        "edit": "تعديل العنصر",
+        "published": "منشور",
+        "draft": "مسودة",
+        "preview": "معاينة",
+        "empty": "لا يوجد محتوى بعد",
+        "delete_title": "حذف هذا العنصر؟",
+        "delete_description": "سيتم حذف «{name}» من الموقع.",
+        "one_per_line": "عنصر في كل سطر.",
+        "english": "إنجليزي",
+        "arabic": "عربي",
+        "keep_image": "اتركه فارغاً للاحتفاظ بالصورة الحالية.",
+        "no_icon": "بدون أيقونة",
+        "types": {
+            "services": "الخدمات",
+            "portfolio": "الأعمال",
+            "categories": "تصنيفات المشاريع",
+            "technologies": "التقنيات",
+            "testimonials": "آراء العملاء",
+            "faqs": "الأسئلة الشائعة",
+            "team": "أعضاء الفريق",
+            "achievements": "الإنجازات",
+            "sections": "أقسام الرئيسية ومن نحن",
+            "pages": "الصفحات"
+        },
+        "fields": {
+            "name": "الاسم",
+            "slug": "رابط الصفحة، اتركه فارغاً ليتولد تلقائياً",
+            "summary": "ملخص",
+            "description": "الوصف",
+            "features": "المزايا",
+            "icon": "الأيقونة",
+            "media_id": "الصورة",
+            "images": "صور المعرض",
+            "seo_title": "عنوان محركات البحث",
+            "seo_description": "وصف محركات البحث",
+            "is_featured": "مميز في الرئيسية",
+            "is_published": "منشور",
+            "sort_order": "ترتيب العرض",
+            "title": "العنوان",
+            "project_category_id": "التصنيف",
+            "objectives": "الأهداف",
+            "challenges": "التحديات",
+            "solutions": "الحلول",
+            "technologies": "التقنيات المستخدمة",
+            "completed_on": "تاريخ الإنجاز",
+            "live_url": "رابط المشروع",
+            "github_url": "رابط GitHub",
+            "client_name": "اسم العميل (اختياري)",
+            "testimonial": "رأي العميل (اختياري)",
+            "author_name": "اسم العميل",
+            "author_title": "الوظيفة والشركة",
+            "quote": "الرأي",
+            "question": "السؤال",
+            "answer": "الإجابة",
+            "position": "الوظيفة",
+            "value": "الرقم",
+            "label": "الوصف",
+            "page": "الصفحة",
+            "key": "مفتاح القسم",
+            "body": "النص",
+            "items": "عناصر القائمة",
+            "in_menu": "يظهر في القائمة",
+            "in_footer": "يظهر في التذييل"
+        }
+    },
+    "leads": {
+        "title": "طلبات المشاريع",
+        "empty": "لا توجد طلبات بعد",
+        "all": "كل الحالات",
+        "received": "تاريخ الاستلام",
+        "details": "تفاصيل الطلب",
+        "files": "المرفقات",
+        "statuses": {
+            "new": "جديد",
+            "contacted": "تم التواصل",
+            "qualified": "مؤهل",
+            "negotiating": "تفاوض",
+            "quotation_sent": "أُرسل عرض السعر",
+            "converted": "تم التحويل",
+            "rejected": "مرفوض",
+            "closed": "مغلق"
+        },
+        "methods": {
+            "email": "البريد الإلكتروني",
+            "phone": "مكالمة",
+            "whatsapp": "واتساب"
+        }
+    },
+    "inbox": {
+        "title": "الرسائل",
+        "empty": "لا توجد رسائل بعد",
+        "unread": "غير مقروءة",
+        "mark_read": "تحديد كمقروءة"
     }
 }

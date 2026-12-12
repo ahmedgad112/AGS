@@ -1,7 +1,11 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
 import {
+    Globe,
+    Inbox,
     LayoutGrid,
+    Mail,
+    PanelsTopLeft,
     ScrollText,
     Settings2,
     ShieldCheck,
@@ -22,9 +26,12 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { useCan } from '@/composables/useCan';
-import { dashboard } from '@/routes';
+import { dashboard, home } from '@/routes';
 import { dashboard as adminDashboard } from '@/routes/admin';
 import { index as auditLogs } from '@/routes/admin/audit-logs';
+import { index as content } from '@/routes/admin/content';
+import { index as leads } from '@/routes/admin/leads';
+import { index as messages } from '@/routes/admin/messages';
 import { index as roles } from '@/routes/admin/roles';
 import { edit as companySettings } from '@/routes/admin/settings';
 import { index as users } from '@/routes/admin/users';
@@ -43,6 +50,24 @@ const items = computed<NavItem[]>(() => {
             href: isStaff ? adminDashboard() : dashboard(),
             icon: LayoutGrid,
             permission: null,
+        },
+        {
+            title: t('nav.content'),
+            href: content('services'),
+            icon: PanelsTopLeft,
+            permission: 'content.view',
+        },
+        {
+            title: t('nav.leads'),
+            href: leads(),
+            icon: Inbox,
+            permission: 'leads.view',
+        },
+        {
+            title: t('nav.messages'),
+            href: messages(),
+            icon: Mail,
+            permission: 'leads.view',
         },
         {
             title: t('nav.users'),
@@ -67,6 +92,12 @@ const items = computed<NavItem[]>(() => {
             href: auditLogs(),
             icon: ScrollText,
             permission: 'audit.view',
+        },
+        {
+            title: t('nav.view_site'),
+            href: home(),
+            icon: Globe,
+            permission: null,
         },
     ].filter(
         (item) => item.permission === null || (isStaff && can(item.permission)),

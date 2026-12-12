@@ -11,6 +11,10 @@ export function useFormat() {
                 dateStyle: 'medium',
                 timeStyle: 'short',
             }).format(new Date(value)),
+        date: (value: string) =>
+            new Intl.DateTimeFormat(tag(), { dateStyle: 'medium' }).format(
+                new Date(value),
+            ),
         number: (value: number) => new Intl.NumberFormat(tag()).format(value),
     };
 }
