@@ -46,6 +46,26 @@ const template = useStorage<(typeof templates)[number]>(
     'colorful',
 );
 
+// What the paper shows. The hidden parts are remembered, so a new part starts visible.
+const parts = [
+    'logo',
+    'contact',
+    'client_details',
+    'due_on',
+    'notes',
+    'payments',
+    'balance',
+    'thanks',
+] as const;
+type Part = (typeof parts)[number];
+const hidden = useStorage<Part[]>('invoice-hidden-parts', []);
+const shows = (part: Part) => !hidden.value.includes(part);
+const toggle = (part: Part) => {
+    hidden.value = shows(part)
+        ? [...hidden.value, part]
+        : hidden.value.filter((item) => item !== part);
+};
+
 // The paper's language is chosen here, whatever language the screen is in.
 const { t, locale } = useI18n();
 const language = ref(locale.value as Locale);
@@ -108,6 +128,24 @@ const compact = computed(() => template.value === 'compact');
             </Link>
         </div>
 
+        <fieldset
+            class="mx-auto mb-4 flex max-w-[210mm] flex-wrap justify-center gap-x-4 gap-y-2 px-4 text-sm text-black print:hidden"
+        >
+            <legend class="sr-only">{{ $t('invoices.print.parts') }}</legend>
+            <label
+                v-for="part in parts"
+                :key="part"
+                class="flex items-center gap-1"
+            >
+                <input
+                    type="checkbox"
+                    :checked="shows(part)"
+                    @change="toggle(part)"
+                />
+                {{ $t(`invoices.print.part_names.${part}`) }}
+            </label>
+        </fieldset>
+
         <article
             :dir="language === 'ar' ? 'rtl' : 'ltr'"
             :lang="language"
@@ -141,6 +179,7 @@ const compact = computed(() => template.value === 'compact');
                     :class="compact && 'flex-col'"
                 >
                     <img
+                        v-if="shows('logo')"
                         :src="issuer.logo"
                         alt=""
                         class="size-16 rounded-full bg-white object-contain"
@@ -148,10 +187,13 @@ const compact = computed(() => template.value === 'compact');
                     />
                     <div>
                         <p class="text-lg font-bold">{{ issuerName }}</p>
-                        <p v-if="issuer.address[language]" class="text-sm">
+                        <p
+                            v-if="shows('contact') && issuer.address[language]"
+                            class="text-sm"
+                        >
                             {{ issuer.address[language] }}
                         </p>
-                        <p class="text-sm">
+                        <p v-if="shows('contact')" class="text-sm">
                             <bdi v-if="issuer.phone">{{ issuer.phone }}</bdi>
                             <template v-if="issuer.phone && issuer.email">
                                 ·
@@ -169,7 +211,7 @@ const compact = computed(() => template.value === 'compact');
                         {{ tr('invoices.fields.issued_on') }}:
                         {{ date(invoice.issued_on) }}
                     </p>
-                    <p v-if="invoice.due_on" class="text-sm">
+                    <p v-if="shows('due_on') && invoice.due_on" class="text-sm">
                         {{ tr('invoices.fields.due_on') }}:
                         {{ date(invoice.due_on) }}
                     </p>
@@ -181,15 +223,19 @@ const compact = computed(() => template.value === 'compact');
                     {{ tr('invoices.print.to') }}
                 </p>
                 <p class="font-bold">{{ client.name }}</p>
-                <p v-if="client.company">{{ client.company }}</p>
-                <p v-if="client.address" class="text-sm">
-                    {{ client.address }}
-                </p>
-                <p class="text-sm">
-                    <bdi v-if="client.phone">{{ client.phone }}</bdi>
-                    <template v-if="client.phone && client.email"> · </template>
-                    <bdi v-if="client.email">{{ client.email }}</bdi>
-                </p>
+                <template v-if="shows('client_details')">
+                    <p v-if="client.company">{{ client.company }}</p>
+                    <p v-if="client.address" class="text-sm">
+                        {{ client.address }}
+                    </p>
+                    <p class="text-sm">
+                        <bdi v-if="client.phone">{{ client.phone }}</bdi>
+                        <template v-if="client.phone && client.email">
+                            ·
+                        </template>
+                        <bdi v-if="client.email">{{ client.email }}</bdi>
+                    </p>
+                </template>
             </section>
 
             <table class="w-full">
@@ -211,7 +257,7 @@ const compact = computed(() => template.value === 'compact');
                         <td class="py-3">
                             {{ invoice.project }}
                             <span
-                                v-if="invoice.notes"
+                                v-if="shows('notes') && invoice.notes"
                                 class="block text-sm text-neutral-600"
                             >
                                 {{ invoice.notes }}
@@ -224,7 +270,7 @@ const compact = computed(() => template.value === 'compact');
                 </tbody>
             </table>
 
-            <section v-if="payments.length">
+            <section v-if="shows('payments') && payments.length">
                 <p class="mb-1 font-bold">{{ tr('invoices.payments') }}</p>
                 <table class="w-full text-sm">
                     <tbody>
@@ -247,7 +293,11 @@ const compact = computed(() => template.value === 'compact');
 
             <dl
                 class="gap-3"
-                :class="colorful ? 'grid grid-cols-3' : 'ms-auto max-w-72'"
+                :class="
+                    colorful
+                        ? ['grid', shows('balance') && 'grid-cols-3']
+                        : 'ms-auto max-w-72'
+                "
             >
                 <div
                     :class="
@@ -261,33 +311,38 @@ const compact = computed(() => template.value === 'compact');
                         {{ money(invoice.amount) }}
                     </dd>
                 </div>
-                <div
-                    :class="
-                        colorful
-                            ? 'rounded-lg bg-emerald-100 p-3'
-                            : 'flex justify-between py-1'
-                    "
-                >
-                    <dt>{{ tr('invoices.paid') }}</dt>
-                    <dd class="font-bold tabular-nums">
-                        {{ money(invoice.paid) }}
-                    </dd>
-                </div>
-                <div
-                    :class="
-                        colorful
-                            ? 'rounded-lg bg-amber-100 p-3'
-                            : 'flex justify-between border-t-2 border-black py-2 text-lg'
-                    "
-                >
-                    <dt>{{ tr('invoices.remaining') }}</dt>
-                    <dd class="font-bold tabular-nums">
-                        {{ money(invoice.remaining) }}
-                    </dd>
-                </div>
+                <template v-if="shows('balance')">
+                    <div
+                        :class="
+                            colorful
+                                ? 'rounded-lg bg-emerald-100 p-3'
+                                : 'flex justify-between py-1'
+                        "
+                    >
+                        <dt>{{ tr('invoices.paid') }}</dt>
+                        <dd class="font-bold tabular-nums">
+                            {{ money(invoice.paid) }}
+                        </dd>
+                    </div>
+                    <div
+                        :class="
+                            colorful
+                                ? 'rounded-lg bg-amber-100 p-3'
+                                : 'flex justify-between border-t-2 border-black py-2 text-lg'
+                        "
+                    >
+                        <dt>{{ tr('invoices.remaining') }}</dt>
+                        <dd class="font-bold tabular-nums">
+                            {{ money(invoice.remaining) }}
+                        </dd>
+                    </div>
+                </template>
             </dl>
 
-            <footer class="border-t pt-4 text-center text-sm text-neutral-500">
+            <footer
+                v-if="shows('thanks')"
+                class="border-t pt-4 text-center text-sm text-neutral-500"
+            >
                 {{ tr('invoices.print.thanks') }}
             </footer>
         </article>

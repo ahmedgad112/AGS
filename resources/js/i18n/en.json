@@ -856,6 +856,17 @@
                 "classic": "Classic",
                 "colorful": "Colorful",
                 "compact": "Compact"
+            },
+            "parts": "Show on the invoice",
+            "part_names": {
+                "logo": "Logo",
+                "contact": "Our contact details",
+                "client_details": "Client details",
+                "due_on": "Due date",
+                "notes": "Notes",
+                "payments": "Payments list",
+                "balance": "Paid and remaining",
+                "thanks": "Thank-you line"
             }
         },
         "edit_payment": "Edit payment",
