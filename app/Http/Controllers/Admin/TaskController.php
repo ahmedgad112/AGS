@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\Permission;
 use App\Enums\Priority;
 use App\Enums\TaskStatus;
 use App\Http\Controllers\Controller;
@@ -43,6 +44,8 @@ class TaskController extends Controller
             'mine' => $request->boolean('mine'),
         ];
         $visible = Project::visibleTo($user)->select('id');
+        // Every task listed is in a visible project, so this one check settles management rights.
+        $manages = $user->can(Permission::TasksManage->value);
 
         $tasks = Task::with(['project:id,name,code,manager_id', 'assignees:id,name'])
             ->whereIn('project_id', $visible)
@@ -57,11 +60,11 @@ class TaskController extends Controller
             'statuses' => array_column(TaskStatus::cases(), 'value'),
             'priorities' => array_column(Priority::cases(), 'value'),
             'projects' => Project::visibleTo($user)->orderBy('name')->get(['id', 'name']),
-            'canCreate' => Project::visibleTo($user)->get()->contains(fn (Project $project): bool => $user->can('manageTasks', $project)),
+            'canCreate' => $manages && Project::visibleTo($user)->exists(),
             'tasks' => $tasks->map(fn (Task $task): array => [
                 ...$this->summary($task),
                 'project' => $task->project->getAttribute('name'),
-                'movable' => $user->can('work', $task),
+                'movable' => $manages || $task->assignees->contains('id', $user->id),
             ]),
         ]);
     }
@@ -85,6 +88,8 @@ class TaskController extends Controller
     public function show(Request $request, Task $task): Response
     {
         Gate::authorize('view', $task);
+        // An archived project takes its tasks out of reach.
+        abort_unless($task->project()->exists(), 404);
         $task->load(['project', 'milestone', 'parent', 'assignees:id,name', 'dependencies', 'subtasks', 'attachments']);
 
         return Inertia::render('admin/tasks/Show', [

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\Permission;
 use App\Enums\Priority;
 use App\Enums\ProjectStatus;
+use App\Enums\RoleName;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ProjectRequest;
 use App\Models\Attachment;
@@ -280,13 +281,27 @@ class ProjectController extends Controller
                     'id' => $client->id,
                     'name' => $client->company ? "{$client->name} — {$client->company}" : $client->name,
                 ]),
-                'staff' => User::permission(Permission::AdminAccess->value)->where('is_active', true)->orderBy('name')->get(['id', 'name']),
+                'staff' => $this->staff(),
                 'categories' => ProjectCategory::orderBy('sort_order')->get()->map(fn (ProjectCategory $category): array => [
                     'id' => $category->getKey(), 'name' => $category->translated('name'),
                 ]),
                 'technologies' => Technology::orderBy('sort_order')->get(['id', 'name']),
             ],
         ]);
+    }
+
+    /**
+     * Everyone who can be put on a project. Super Admins hold no stored permissions, so they are
+     * added by role.
+     *
+     * @return list<array{id: int, name: string}>
+     */
+    private function staff(): array
+    {
+        return array_values(User::permission(Permission::AdminAccess->value)->where('is_active', true)->get()
+            ->merge(User::role(RoleName::SuperAdmin->value)->where('is_active', true)->get())
+            ->unique('id')->sortBy('name')
+            ->map(fn (User $user): array => ['id' => $user->id, 'name' => $user->name])->all());
     }
 
     /** @return array<string, mixed> */

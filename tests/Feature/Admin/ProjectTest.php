@@ -167,3 +167,17 @@ test('a manager of projects without the create permission cannot create one', fu
     $this->actingAs($this->developer)->get(route('admin.projects.create'))->assertForbidden();
     expect($this->developer->can(Permission::ProjectsCreate->value))->toBeFalse();
 });
+
+test('a Super Admin can be chosen for a project', function () {
+    $owner = User::factory()->create()->assignRole(RoleName::SuperAdmin->value);
+
+    $this->actingAs($this->admin)->get(route('admin.projects.create'))
+        ->assertInertia(fn ($page) => $page->where('options.staff', fn ($staff) => collect($staff)->contains('id', $owner->id)));
+});
+
+test('project form errors are Arabic for an Arabic user', function () {
+    $this->admin->forceFill(['locale' => 'ar'])->save();
+
+    $this->actingAs($this->admin)->post(route('admin.projects.store'), projectPayload(['client_id' => null]))
+        ->assertSessionHasErrors(['client_id' => 'حقل العميل مطلوب.']);
+});

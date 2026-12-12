@@ -198,6 +198,19 @@ return [
     */
 
     'attributes' => [
+        'client_id' => 'client',
+        'manager_id' => 'project manager',
+        'project_category_id' => 'category',
+        'project_id' => 'project',
+        'milestone_id' => 'milestone',
+        'parent_id' => 'parent task',
+        'due_on' => 'due date',
+        'start_on' => 'start date',
+        'delivered_on' => 'delivery date',
+        'worked_on' => 'date worked',
+        'members.*' => 'team member',
+        'assignees.*' => 'assignee',
+        'dependencies.*' => 'dependency',
         'service_id' => 'requested service',
         'preferred_contact' => 'preferred contact method',
         'attachments.*' => 'attachment',

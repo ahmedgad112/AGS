@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight, Plus } from '@lucide/vue';
 import { useDebounceFn, useStorage } from '@vueuse/core';
 import { computed, reactive, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { toast } from 'vue-sonner';
 import EmptyState from '@/components/EmptyState.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -76,7 +77,14 @@ const moveTo = (card: Card, status: string) => {
         return;
     }
 
-    router.patch(move.url(card.id), { status }, { preserveScroll: true });
+    router.patch(
+        move.url(card.id),
+        { status },
+        {
+            preserveScroll: true,
+            onError: (errors) => toast.error(Object.values(errors)[0]),
+        },
+    );
 };
 
 const drop = (status: string) => {
