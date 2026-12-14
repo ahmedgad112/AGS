@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property int $id
  * @property string $path
  * @property string $original_name
+ * @property string $mime_type
  */
 class Attachment extends Model
 {

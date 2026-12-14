@@ -938,7 +938,8 @@
             "accepted": "Accepted",
             "rejected": "Rejected",
             "cancelled": "Cancelled"
-        }
+        },
+        "issued_on": "Date"
     },
     "quotations": {
         "title": "Quotations",
@@ -968,7 +969,7 @@
         "empty": "No contracts yet",
         "quotation": "Quotation",
         "none": "None",
-        "body": "Terms",
+        "body": "Contract text",
         "print_heading": "Contract",
         "accepted": "Accepted",
         "record": "Record the client's acceptance",
@@ -980,7 +981,7 @@
         "signature": "Signature",
         "sides": {
             "company": "The company",
-            "client": "The client"
+            "client": "Second party"
         },
         "methods": {
             "signed_paper": "Signed on paper",
@@ -996,6 +997,41 @@
         "file_hint": "PDF, Word, Excel, image or ZIP, up to 10 MB.",
         "signed_on": "Signed on (if already signed)",
         "signed_hint": "With a date, the contract is saved as accepted.",
-        "remove_file": "The file will be deleted for good."
+        "remove_file": "The file will be deleted for good.",
+        "show_file": "View",
+        "open_file": "Open in a new tab",
+        "template": "Start from a template",
+        "no_template": "No template",
+        "template_hint": "Fills the terms below. Complete the [....] blanks, and have a lawyer review it.",
+        "replace_terms": "The terms you typed will be replaced.",
+        "party_type": "Contract with",
+        "parties": {
+            "client": "A client",
+            "employee": "An employee or new hire",
+            "partner": "A referral company"
+        },
+        "party_name": "Their name",
+        "not_recorded": "Not recorded yet (type the name)",
+        "subject": "What kind of work?"
+    },
+    "editor": {
+        "style": "Text style",
+        "paragraph": "Normal text",
+        "heading1": "Title",
+        "heading2": "Heading",
+        "heading3": "Subheading",
+        "undo": "Undo",
+        "redo": "Redo",
+        "bold": "Bold",
+        "italic": "Italic",
+        "underline": "Underline",
+        "right": "Align right",
+        "center": "Centre",
+        "left": "Align left",
+        "justify": "Justify",
+        "bullets": "Bulleted list",
+        "numbers": "Numbered list",
+        "table": "Insert table",
+        "page_break": "Page break"
     }
 }

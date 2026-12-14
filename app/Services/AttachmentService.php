@@ -33,6 +33,27 @@ class AttachmentService
         return Storage::disk(self::DISK)->download($attachment->path, $attachment->original_name);
     }
 
+    /** What a browser can show by itself: 'pdf', 'image', or nothing. */
+    public function previewKind(Attachment $attachment): ?string
+    {
+        return match ($attachment->mime_type) {
+            'application/pdf' => 'pdf',
+            'image/png', 'image/jpeg', 'image/webp' => 'image',
+            default => null,
+        };
+    }
+
+    /** Show the file in the page. Only the kinds above, so nothing uploaded can run as a page. */
+    public function preview(Attachment $attachment): StreamedResponse
+    {
+        abort_if($this->previewKind($attachment) === null, 404);
+
+        return Storage::disk(self::DISK)->response($attachment->path, $attachment->original_name, [
+            'Content-Type' => $attachment->mime_type,
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+    }
+
     public function delete(Attachment $attachment): void
     {
         Storage::disk(self::DISK)->delete($attachment->path);

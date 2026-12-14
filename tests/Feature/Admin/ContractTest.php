@@ -3,6 +3,7 @@
 use App\Enums\RoleName;
 use App\Models\Client;
 use App\Models\Contract;
+use App\Models\Partner;
 use App\Models\Project;
 use App\Models\Quotation;
 use App\Models\User;
@@ -86,7 +87,7 @@ test('the list, the page and the paper show the contract', function () {
     $this->get(route('admin.contracts.index', ['status' => 'draft']))->assertInertia(fn ($page) => $page
         ->component('admin/contracts/Index')->has('contracts.data', 1));
     $this->get(route('admin.contracts.show', $contract))->assertInertia(fn ($page) => $page
-        ->component('admin/contracts/Show')->where('contract.body', "1. Scope\n2. Payment"));
+        ->component('admin/contracts/Show')->where('contract.body', '<p>1. Scope</p><p>2. Payment</p>'));
     $this->get(route('admin.contracts.print', $contract))->assertInertia(fn ($page) => $page
         ->component('admin/contracts/Print')->where('client.name', 'C'));
 });
@@ -142,4 +143,60 @@ test('files are added to a contract, guarded, and removed only while it is a dra
     $this->actingAs($this->pm)->get(route('admin.contracts.files.download', [$contract, $file]))->assertForbidden();
     $this->actingAs($this->accountant)->delete(route('admin.contracts.files.destroy', [$contract, $file]))->assertSessionHasNoErrors();
     expect($contract->attachments()->count())->toBe(0);
+});
+
+test('a PDF or picture is shown inside the site, and nothing else is', function () {
+    Storage::fake('local');
+    $contract = makeContract();
+    $add = fn (UploadedFile $file) => $this->post(route('admin.contracts.files.store', $contract), ['file' => $file])->assertSessionHasNoErrors();
+    $add(UploadedFile::fake()->create('a.pdf', 10, 'application/pdf'));
+    $add(UploadedFile::fake()->create('b.docx', 10, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'));
+    [$pdf, $word] = $contract->attachments()->orderBy('id')->get()->all();
+
+    $this->get(route('admin.contracts.files.preview', [$contract, $pdf]))->assertOk()
+        ->assertHeader('content-disposition', 'inline; filename=a.pdf')
+        ->assertHeader('x-content-type-options', 'nosniff');
+    $this->get(route('admin.contracts.files.preview', [$contract, $word]))->assertNotFound();
+    $this->get(route('admin.contracts.files.preview', [makeContract(), $pdf]))->assertNotFound();
+    $this->get(route('admin.contracts.show', $contract))->assertInertia(fn ($page) => $page
+        ->where('files.0.preview', 'pdf')->where('files.1.preview', null));
+    $this->actingAs($this->pm)->get(route('admin.contracts.files.preview', [$contract, $pdf]))->assertForbidden();
+});
+
+test('the new contract form offers ready terms for each kind of work', function () {
+    $this->get(route('admin.contracts.create'))->assertInertia(fn ($page) => $page
+        ->has('templates', 10)
+        ->has('company.logo')
+        ->has('companyName')
+        ->where('templates', fn ($templates) => collect($templates)->every(
+            fn (array $template): bool => str_contains($template['body'], '{client}') && str_contains($template['body'], '<h2>'),
+        )));
+});
+
+test('contract text is cleaned, so nothing in it can run', function () {
+    $contract = makeContract(['body' => '<h2 style="text-align: center">Terms</h2><p style="position: fixed" onclick="x()">Hi<script>alert(1)</script><img src=x onerror=alert(1)></p><div data-page-break="true"></div>']);
+
+    expect($contract->body)->toContain('<h2 style="text-align: center">Terms</h2>', 'data-page-break')
+        ->not->toContain('script', 'onclick', 'onerror', 'position', '<img');
+    $this->post(route('admin.contracts.store'), contractData(['body' => '<p> </p>']))->assertSessionHasErrors('body');
+});
+
+test('contracts with new hires and referral companies need the matching money permission', function () {
+    $admin = User::factory()->create()->assignRole(RoleName::Admin->value);
+    $partner = Partner::create(['name' => 'Nour', 'default_commission_percent' => '10']);
+
+    $this->actingAs($admin);
+    $hire = makeContract(['party_type' => 'employee', 'party_name' => 'Salma', 'client_id' => null]);
+    $referral = makeContract(['party_type' => 'partner', 'partner_id' => $partner->id]);
+    $this->post(route('admin.contracts.store'), contractData(['party_type' => 'employee']))->assertSessionHasErrors('party_name');
+
+    expect($hire)->client_id->toBeNull()->and($hire->partyName())->toBe('Salma')
+        ->and($referral->partyName())->toBe('Nour')->and($referral->client_id)->toBeNull();
+
+    // The accountant sees percentages, not salaries.
+    $this->actingAs($this->accountant)->get(route('admin.contracts.show', $referral))->assertOk();
+    $this->get(route('admin.contracts.show', $hire))->assertForbidden();
+    $this->get(route('admin.contracts.print', $hire))->assertForbidden();
+    $this->post(route('admin.contracts.store'), contractData(['party_type' => 'employee', 'party_name' => 'X']))->assertForbidden();
+    $this->get(route('admin.contracts.index'))->assertInertia(fn ($page) => $page->has('contracts.data', 1));
 });

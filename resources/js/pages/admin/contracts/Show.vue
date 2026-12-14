@@ -47,7 +47,7 @@ const props = defineProps<{
     };
     methods: string[];
     today: string;
-    files: { id: number; name: string }[];
+    files: { id: number; name: string; preview: 'pdf' | 'image' | null }[];
 }>();
 
 defineOptions({
@@ -70,7 +70,7 @@ const record = () =>
 <template>
     <Head :title="contract.code" />
 
-    <div class="flex max-w-3xl flex-col gap-4 p-4 md:p-6">
+    <div class="flex max-w-5xl flex-col gap-4 p-4 md:p-6">
         <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
                 <h1 class="text-2xl font-semibold tracking-tight">
@@ -113,13 +113,21 @@ const record = () =>
             </div>
         </div>
 
-        <p
+        <!-- The server keeps only what the editor can write, so this HTML is safe to show. -->
+        <div
             v-if="contract.body"
-            class="rounded-lg border p-5 whitespace-pre-line"
-            dir="auto"
+            class="rounded-lg border bg-neutral-300 p-3 sm:p-6 dark:bg-neutral-800"
         >
-            {{ contract.body }}
-        </p>
+            <article
+                class="mx-auto max-w-[210mm] bg-white p-6 text-black shadow-lg sm:p-[18mm]"
+                dir="rtl"
+            >
+                <h2 class="mb-4 text-center text-xl font-bold">
+                    {{ contract.title }}
+                </h2>
+                <div class="contract-doc" v-html="contract.body" />
+            </article>
+        </div>
 
         <ContractFiles
             :contract-id="contract.id"

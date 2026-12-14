@@ -2,7 +2,9 @@
 
 namespace App\Services;
 
+use App\Enums\ContractParty;
 use App\Models\Client;
+use App\Models\Contract;
 
 /** What every printed document says about the two sides. */
 class PaperService
@@ -21,6 +23,20 @@ class PaperService
             'phone' => $this->settings->get('phone'),
             'logo' => $this->settings->branding()['logo'],
         ];
+    }
+
+    /** @return array<string, mixed> */
+    public function party(Contract $contract): array
+    {
+        if ($contract->party_type === ContractParty::Client) {
+            return $this->client($contract->client);
+        }
+
+        $phone = $contract->party_type === ContractParty::Partner
+            ? $contract->partner?->getAttribute('phone')
+            : $contract->employee?->getAttribute('phone');
+
+        return ['name' => $contract->partyName(), 'company' => null, 'phone' => $phone, 'email' => $contract->employee?->user->email, 'address' => null];
     }
 
     /** @return array<string, mixed> */

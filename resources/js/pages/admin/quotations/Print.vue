@@ -45,7 +45,7 @@ defineProps<{
     >
         <template #dates="{ tr, date }">
             <p class="text-sm">
-                {{ tr('invoices.fields.issued_on') }}:
+                {{ tr('documents.issued_on') }}:
                 {{ date(quotation.issued_on) }}
             </p>
             <p v-if="quotation.valid_until" class="text-sm">

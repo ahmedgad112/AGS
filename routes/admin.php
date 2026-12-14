@@ -176,6 +176,7 @@ Route::middleware(['auth', 'verified', LogActivity::class, 'can:'.Permission::Ad
                 Route::get('{contract}', 'show')->whereNumber('contract')->name('show');
                 Route::get('{contract}/print', 'paper')->whereNumber('contract')->name('print');
                 Route::get('{contract}/files/{attachment}', 'downloadFile')->name('files.download');
+                Route::get('{contract}/files/{attachment}/preview', 'previewFile')->name('files.preview');
             });
 
         Route::controller(PayoutController::class)

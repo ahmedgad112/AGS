@@ -19,6 +19,7 @@ const props = defineProps<{
         code: string;
         title: string;
         client: string | null;
+        party_type: string;
         status: string;
         issued_on: string;
     }>;
@@ -103,6 +104,8 @@ const applySoon = useDebounceFn(apply, 300);
                         </span>
                         <span class="text-sm text-muted-foreground">
                             {{ contract.client }} ·
+                            {{ $t(`contracts.parties.${contract.party_type}`) }}
+                            ·
                             {{ date(contract.issued_on) }}
                         </span>
                     </span>

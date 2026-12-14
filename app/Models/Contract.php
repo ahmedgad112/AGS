@@ -2,8 +2,10 @@
 
 namespace App\Models;
 
+use App\Enums\ContractParty;
 use App\Enums\ContractStatus;
 use App\Models\Concerns\Auditable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
@@ -15,7 +17,11 @@ use Illuminate\Support\Carbon;
  *
  * @property int $id
  * @property string|null $code
- * @property int $client_id
+ * @property ContractParty $party_type
+ * @property int|null $client_id
+ * @property int|null $employee_id
+ * @property int|null $partner_id
+ * @property string|null $party_name
  * @property int|null $quotation_id
  * @property int|null $project_id
  * @property string $title
@@ -37,12 +43,54 @@ class Contract extends Model
 
     protected $guarded = ['id'];
 
-    protected $attributes = ['status' => 'draft'];
+    protected $attributes = ['status' => 'draft', 'party_type' => 'client'];
 
     /** @return BelongsTo<Client, $this> */
     public function client(): BelongsTo
     {
         return $this->belongsTo(Client::class)->withTrashed();
+    }
+
+    /** @return BelongsTo<Employee, $this> */
+    public function employee(): BelongsTo
+    {
+        return $this->belongsTo(Employee::class);
+    }
+
+    /** @return BelongsTo<Partner, $this> */
+    public function partner(): BelongsTo
+    {
+        return $this->belongsTo(Partner::class)->withTrashed();
+    }
+
+    /** The other side of the contract, whether or not they are recorded in the system. */
+    public function partyName(): string
+    {
+        return (string) match ($this->party_type) {
+            ContractParty::Client => $this->client?->name,
+            ContractParty::Employee => $this->employee?->user->name ?? $this->party_name,
+            ContractParty::Partner => $this->partner?->getAttribute('name') ?? $this->party_name,
+        };
+    }
+
+    /**
+     * Only the kinds of contract this person may see.
+     *
+     * @param  Builder<$this>  $query
+     */
+    public function scopeVisibleTo(Builder $query, User $user): void
+    {
+        $query->whereIn('party_type', array_values(array_filter(
+            ContractParty::cases(),
+            fn (ContractParty $party): bool => self::allows($user, $party),
+        )));
+    }
+
+    public static function allows(User $user, ContractParty $party): bool
+    {
+        $permission = $party->permission();
+
+        return $permission === null || $user->can($permission->value);
     }
 
     /** @return BelongsTo<Quotation, $this> */
@@ -76,6 +124,6 @@ class Contract extends Model
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return ['status' => ContractStatus::class, 'accepted_on' => 'date'];
+        return ['status' => ContractStatus::class, 'party_type' => ContractParty::class, 'accepted_on' => 'date'];
     }
 }

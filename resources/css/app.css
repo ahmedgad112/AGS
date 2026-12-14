@@ -179,3 +179,71 @@
         opacity: 0;
     }
 }
+
+/* A contract's text, the same in the editor, on its page and on paper. */
+.contract-doc {
+    font-size: 15px;
+    line-height: 2;
+}
+.contract-doc h1,
+.contract-doc h2,
+.contract-doc h3 {
+    break-after: avoid;
+    font-weight: 700;
+    line-height: 1.6;
+}
+.contract-doc h1 {
+    font-size: 1.5rem;
+    margin-block: 1.25rem 0.75rem;
+    text-align: center;
+}
+.contract-doc h2 {
+    font-size: 1.125rem;
+    margin-block: 1.25rem 0.25rem;
+}
+.contract-doc h3 {
+    font-size: 1rem;
+    margin-block: 1rem 0.25rem;
+}
+.contract-doc p {
+    margin-block: 0.25rem;
+    min-height: 1lh;
+}
+.contract-doc ul {
+    list-style: disc;
+    padding-inline-start: 1.5rem;
+}
+.contract-doc ol {
+    list-style: decimal;
+    padding-inline-start: 1.5rem;
+}
+.contract-doc blockquote {
+    border-inline-start: 3px solid #d4d4d4;
+    padding-inline-start: 1rem;
+}
+.contract-doc table {
+    border-collapse: collapse;
+    margin-block: 0.75rem;
+    table-layout: fixed;
+    width: 100%;
+}
+.contract-doc th,
+.contract-doc td {
+    border: 1px solid #a3a3a3;
+    padding: 0.25rem 0.5rem;
+    vertical-align: top;
+}
+.contract-doc th {
+    background: #f5f5f5;
+}
+.contract-doc [data-page-break] {
+    border-top: 2px dashed #a3a3a3;
+    break-after: page;
+    margin-block: 1.5rem;
+}
+@media print {
+    .contract-doc [data-page-break] {
+        border: 0;
+        margin: 0;
+    }
+}

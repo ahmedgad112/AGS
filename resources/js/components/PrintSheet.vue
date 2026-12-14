@@ -29,10 +29,11 @@ const props = defineProps<{
     code: string;
     back: string;
     stamp?: string | null;
+    defaultLanguage?: Locale;
 }>();
 
 const { t, locale } = useI18n();
-const language = ref(locale.value as Locale);
+const language = ref(props.defaultLanguage ?? (locale.value as Locale));
 const tag = computed(() => (language.value === 'ar' ? 'ar-EG' : 'en-GB'));
 const tr = (key: string) => t(key, {}, { locale: language.value });
 const number = (value: string) =>

@@ -2,18 +2,24 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Content\ContractBody;
+use App\Content\ContractTemplates;
+use App\Enums\ContractParty;
 use App\Enums\ContractStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ContractRequest;
 use App\Models\Attachment;
 use App\Models\Client;
 use App\Models\Contract;
+use App\Models\Employee;
 use App\Models\Invoice;
+use App\Models\Partner;
 use App\Models\Project;
 use App\Models\Quotation;
 use App\Services\AttachmentService;
 use App\Services\ContractService;
 use App\Services\PaperService;
+use App\Services\SettingsService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -35,12 +41,15 @@ class ContractController extends Controller
         return Inertia::render('admin/contracts/Index', [
             'filters' => ['search' => $search, 'status' => $status->value ?? ''],
             'statuses' => array_column(ContractStatus::cases(), 'value'),
-            'contracts' => Contract::with('client')
+            'contracts' => Contract::visibleTo($request->user())->with(['client', 'employee.user', 'partner'])
                 ->when($status, fn (Builder $query) => $query->where('status', $status))
                 ->when($search !== '', fn (Builder $query) => $query->where(fn (Builder $query) => $query
                     ->where('code', 'like', "%{$search}%")
                     ->orWhere('title', 'like', "%{$search}%")
-                    ->orWhereHas('client', fn (Builder $query) => $query->where('name', 'like', "%{$search}%"))))
+                    ->orWhere('party_name', 'like', "%{$search}%")
+                    ->orWhereHas('client', fn (Builder $query) => $query->where('name', 'like', "%{$search}%"))
+                    ->orWhereHas('partner', fn (Builder $query) => $query->where('name', 'like', "%{$search}%"))
+                    ->orWhereHas('employee.user', fn (Builder $query) => $query->where('name', 'like', "%{$search}%"))))
                 ->latest('id')->paginate(20)->withQueryString()
                 ->through(fn (Contract $contract): array => $this->row($contract)),
         ]);
@@ -53,6 +62,7 @@ class ContractController extends Controller
 
     public function edit(Contract $contract): Response
     {
+        $this->guard($contract);
         abort_unless($contract->status === ContractStatus::Draft, 404);
 
         return $this->form($contract);
@@ -70,12 +80,13 @@ class ContractController extends Controller
 
     public function show(Contract $contract): Response
     {
-        $contract->load(['client', 'quotation', 'project', 'recorder', 'attachments']);
+        $this->guard($contract);
+        $contract->load(['client', 'employee.user', 'partner', 'quotation', 'project', 'recorder', 'attachments']);
 
         return Inertia::render('admin/contracts/Show', [
             'contract' => [
                 ...$this->row($contract),
-                'body' => $contract->body,
+                'body' => ContractBody::html($contract->body),
                 'quotation_id' => $contract->quotation_id,
                 'quotation' => $contract->quotation?->getAttribute('code'),
                 'project_id' => $contract->project_id,
@@ -92,6 +103,7 @@ class ContractController extends Controller
             'files' => $contract->attachments->map(fn (Attachment $file): array => [
                 'id' => $file->id,
                 'name' => $file->original_name,
+                'preview' => $this->attachments->previewKind($file),
             ]),
             'methods' => Contract::METHODS,
             'today' => Invoice::today(),
@@ -100,22 +112,24 @@ class ContractController extends Controller
 
     public function paper(Contract $contract, PaperService $paper): Response
     {
-        $contract->load('client');
+        $this->guard($contract);
+        $contract->load(['client', 'employee.user', 'partner']);
 
         return Inertia::render('admin/contracts/Print', [
             'contract' => [
                 ...$this->row($contract),
-                'body' => $contract->body,
+                'body' => ContractBody::html($contract->body),
                 'accepted_name' => $contract->accepted_name,
                 'accepted_on' => $contract->accepted_on?->toDateString(),
             ],
-            'client' => $paper->client($contract->client),
+            'client' => $paper->party($contract),
             'issuer' => $paper->issuer(),
         ]);
     }
 
     public function send(Contract $contract): RedirectResponse
     {
+        $this->guard($contract);
         $this->contracts->send($contract);
 
         return $this->done();
@@ -123,6 +137,7 @@ class ContractController extends Controller
 
     public function accept(Request $request, Contract $contract): RedirectResponse
     {
+        $this->guard($contract);
         $data = $request->validate([
             'accepted_name' => ['required', 'string', 'max:255'],
             'accepted_on' => ['required', 'date', 'before_or_equal:'.Invoice::today()],
@@ -135,6 +150,7 @@ class ContractController extends Controller
 
     public function cancel(Request $request, Contract $contract): RedirectResponse
     {
+        $this->guard($contract);
         $reason = (string) $request->validate(['reason' => ['required', 'string', 'max:500']])['reason'];
         $this->contracts->cancel($contract, $reason);
 
@@ -143,6 +159,7 @@ class ContractController extends Controller
 
     public function storeFile(Request $request, Contract $contract): RedirectResponse
     {
+        $this->guard($contract);
         $request->validate(['file' => ['required', ContractRequest::fileRule()]]);
         abort_if($contract->status === ContractStatus::Cancelled, 404);
         $this->attachments->store($contract, $request->file('file'), 'contracts');
@@ -152,13 +169,23 @@ class ContractController extends Controller
 
     public function downloadFile(Contract $contract, Attachment $attachment): StreamedResponse
     {
+        $this->guard($contract);
         abort_unless($contract->attachments()->whereKey($attachment->id)->exists(), 404);
 
         return $this->attachments->download($attachment);
     }
 
+    public function previewFile(Contract $contract, Attachment $attachment): StreamedResponse
+    {
+        $this->guard($contract);
+        abort_unless($contract->attachments()->whereKey($attachment->id)->exists(), 404);
+
+        return $this->attachments->preview($attachment);
+    }
+
     public function destroyFile(Contract $contract, Attachment $attachment): RedirectResponse
     {
+        $this->guard($contract);
         abort_unless($contract->attachments()->whereKey($attachment->id)->exists(), 404);
 
         // What was sent or signed stays on record.
@@ -181,7 +208,7 @@ class ContractController extends Controller
                 ...$data,
                 'status' => ContractStatus::Accepted,
                 'accepted_on' => $signed,
-                'accepted_name' => Client::withTrashed()->where('id', $data['client_id'])->firstOrFail()->name,
+                'accepted_name' => (new Contract($data))->partyName(),
                 'accepted_method' => 'signed_paper',
                 'accepted_by' => $request->user()->id,
                 'accepted_ip' => $request->ip(),
@@ -201,18 +228,37 @@ class ContractController extends Controller
 
     private function form(Contract $contract, bool $upload = false): Response
     {
+        $user = request()->user();
         $current = $contract->getAttribute('client_id');
+        $parties = array_values(array_filter(ContractParty::cases(), fn (ContractParty $party): bool => Contract::allows($user, $party)));
+        $may = fn (ContractParty $party): bool => in_array($party, $parties, true);
 
         return Inertia::render('admin/contracts/Form', [
             'upload' => $upload,
+            'templates' => array_values(array_filter(ContractTemplates::all(), fn (array $template): bool => $may(ContractParty::from($template['party'])))),
+            'companyName' => app(SettingsService::class)->get('company_name_ar') ?? config('app.name'),
             'today' => Invoice::today(),
-            'contract' => $contract->exists ? $contract->only(['id', 'client_id', 'quotation_id', 'project_id', 'title', 'body']) : null,
+            'contract' => $contract->exists ? [
+                ...$contract->only(['id', 'client_id', 'employee_id', 'partner_id', 'party_name', 'quotation_id', 'project_id', 'title']),
+                'party_type' => $contract->party_type->value,
+                'body' => ContractBody::html($contract->body),
+            ] : null,
+            'parties' => array_column($parties, 'value'),
             'clients' => Client::withTrashed()
                 ->where(fn (Builder $query) => $query->whereNull('deleted_at')->orWhere('id', $current))
                 ->orderBy('name')->get(['id', 'name']),
+            'employees' => $may(ContractParty::Employee)
+                ? Employee::with('user:id,name')->get()->map(fn (Employee $employee): array => ['id' => $employee->id, 'name' => $employee->user->name])
+                : [],
+            'partners' => $may(ContractParty::Partner) ? Partner::orderBy('name')->get(['id', 'name']) : [],
             'quotations' => Quotation::latest('id')->get(['id', 'client_id', 'code', 'title']),
             'projects' => Project::latest('id')->get(['id', 'client_id', 'name']),
         ]);
+    }
+
+    private function guard(Contract $contract): void
+    {
+        abort_unless(Contract::allows(request()->user(), $contract->party_type), 403);
     }
 
     private function done(): RedirectResponse
@@ -229,7 +275,8 @@ class ContractController extends Controller
             'id' => $contract->id,
             'code' => $contract->code,
             'title' => $contract->title,
-            'client' => $contract->client?->getAttribute('name'),
+            'client' => $contract->partyName(),
+            'party_type' => $contract->party_type->value,
             'status' => $contract->status->value,
             'issued_on' => $contract->created_at?->setTimezone((string) config('app.business_timezone'))->toDateString(),
         ];

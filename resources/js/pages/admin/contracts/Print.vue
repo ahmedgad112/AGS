@@ -27,6 +27,7 @@ defineProps<{
         :issuer="issuer"
         :client="client"
         heading="contracts.print_heading"
+        default-language="ar"
         :code="contract.code"
         :back="show.url(contract.id)"
         :stamp="
@@ -37,16 +38,14 @@ defineProps<{
     >
         <template #dates="{ tr, date }">
             <p class="text-sm">
-                {{ tr('invoices.fields.issued_on') }}:
+                {{ tr('documents.issued_on') }}:
                 {{ date(contract.issued_on) }}
             </p>
         </template>
 
         <template #default="{ tr, date }">
             <h1 class="text-lg font-bold">{{ contract.title }}</h1>
-            <p class="leading-relaxed whitespace-pre-line" dir="auto">
-                {{ contract.body }}
-            </p>
+            <div class="contract-doc" dir="rtl" v-html="contract.body" />
 
             <!-- Two places to sign on paper. -->
             <div
