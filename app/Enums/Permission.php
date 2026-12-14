@@ -44,6 +44,12 @@ enum Permission: string
     case TasksManage = 'tasks.manage';
     case InvoicesView = 'invoices.view';
     case InvoicesManage = 'invoices.manage';
+    case ExpensesView = 'expenses.view';
+    case ExpensesManage = 'expenses.manage';
+    case QuotationsView = 'quotations.view';
+    case QuotationsManage = 'quotations.manage';
+    case ContractsView = 'contracts.view';
+    case ContractsManage = 'contracts.manage';
 
     /**
      * What a person also needs before this permission can be used at all: the admin area, and

@@ -3,6 +3,8 @@ import { Link, usePage } from '@inertiajs/vue3';
 import {
     Briefcase,
     Contact,
+    FileSignature,
+    FileText,
     FolderKanban,
     Globe,
     Handshake,
@@ -12,6 +14,7 @@ import {
     Mail,
     PanelsTopLeft,
     Receipt,
+    Wallet,
     ScrollText,
     Settings2,
     ShieldCheck,
@@ -37,12 +40,15 @@ import { dashboard as adminDashboard } from '@/routes/admin';
 import { index as auditLogs } from '@/routes/admin/audit-logs';
 import { index as clients } from '@/routes/admin/clients';
 import { index as content } from '@/routes/admin/content';
+import { index as contracts } from '@/routes/admin/contracts';
 import { index as employees } from '@/routes/admin/employees';
+import { index as expenses } from '@/routes/admin/expenses';
 import { index as invoices } from '@/routes/admin/invoices';
 import { index as leads } from '@/routes/admin/leads';
 import { index as messages } from '@/routes/admin/messages';
 import { index as partners } from '@/routes/admin/partners';
 import { index as projects } from '@/routes/admin/projects';
+import { index as quotations } from '@/routes/admin/quotations';
 import { index as roles } from '@/routes/admin/roles';
 import { edit as companySettings } from '@/routes/admin/settings';
 import { index as tasks } from '@/routes/admin/tasks';
@@ -101,11 +107,32 @@ const groups = computed<NavGroup[]>(() => {
             label: 'nav.groups.money',
             items: [
                 {
+                    title: 'nav.quotations',
+                    href: quotations(),
+                    section: '/admin/quotations',
+                    icon: FileText,
+                    permission: 'quotations.view',
+                },
+                {
+                    title: 'nav.contracts',
+                    href: contracts(),
+                    section: '/admin/contracts',
+                    icon: FileSignature,
+                    permission: 'contracts.view',
+                },
+                {
                     title: 'nav.invoices',
                     href: invoices(),
                     section: '/admin/invoices',
                     icon: Receipt,
                     permission: 'invoices.view',
+                },
+                {
+                    title: 'nav.expenses',
+                    href: expenses(),
+                    section: '/admin/expenses',
+                    icon: Wallet,
+                    permission: 'expenses.view',
                 },
             ],
         },

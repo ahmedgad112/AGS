@@ -53,7 +53,10 @@
             "money": "Money"
         },
         "partners": "Referral companies",
-        "invoices": "Invoices"
+        "invoices": "Invoices",
+        "expenses": "Expenses",
+        "quotations": "Quotations",
+        "contracts": "Contracts"
     },
     "auth": {
         "login_title": "Log in to your account",
@@ -211,7 +214,10 @@
             "employees": "Employees",
             "projects": "Projects",
             "tasks": "Tasks",
-            "invoices": "Invoices"
+            "invoices": "Invoices",
+            "expenses": "Expenses",
+            "quotations": "Quotations",
+            "contracts": "Contracts"
         },
         "abilities": {
             "access": "Access the admin area",
@@ -431,7 +437,9 @@
         "subject": "Subject",
         "message": "Message",
         "send": "Send",
-        "choose": "Choose…"
+        "choose": "Choose…",
+        "drop_file": "Drag the file here, or",
+        "browse": "Choose a file"
     },
     "content": {
         "title": "Website content",
@@ -880,5 +888,114 @@
         "banner": "You are signed in as {name}",
         "leave": "Back to my account",
         "by": "by {name}"
+    },
+    "expenses": {
+        "title": "Expenses",
+        "new": "New expense",
+        "edit": "Edit expense",
+        "empty": "No expenses yet",
+        "search": "Search the description",
+        "all_categories": "All categories",
+        "all_projects": "All projects",
+        "no_project": "No project (company expense)",
+        "profit": "Project profit",
+        "value": "Contract value",
+        "share": "Company share",
+        "spent": "Expenses",
+        "net": "Profit",
+        "fields": {
+            "currency": "Currency",
+            "spent_on": "Date",
+            "category": "Category",
+            "description": "Description",
+            "receipt": "Receipt"
+        },
+        "categories": {
+            "hosting": "Hosting",
+            "domains": "Domains",
+            "software": "Software",
+            "salaries": "Salaries",
+            "freelancers": "Freelancers",
+            "marketing": "Marketing",
+            "office": "Office",
+            "other": "Other"
+        }
+    },
+    "documents": {
+        "client": "Client",
+        "title": "Title",
+        "for": "For",
+        "project": "Project",
+        "search": "Search by number, title or client",
+        "send": "Mark as sent",
+        "send_hint": "After this it can no longer be edited.",
+        "cancel": "Cancel",
+        "cancel_title": "Why is this cancelled?",
+        "statuses": {
+            "draft": "Draft",
+            "sent": "Sent",
+            "expired": "Expired",
+            "accepted": "Accepted",
+            "rejected": "Rejected",
+            "cancelled": "Cancelled"
+        }
+    },
+    "quotations": {
+        "title": "Quotations",
+        "new": "New quotation",
+        "edit": "Edit quotation",
+        "empty": "No quotations yet",
+        "items": "Items",
+        "add_item": "Add an item",
+        "print_heading": "Quotation",
+        "accept": "Client accepted",
+        "accept_hint": "Record that the client accepted this price.",
+        "reject": "Client rejected",
+        "reject_hint": "Record that the client rejected this quotation.",
+        "convert": "Create project",
+        "convert_hint": "A new project is created with this title, client and total.",
+        "fields": {
+            "valid_until": "Valid until",
+            "description": "Description",
+            "quantity": "Quantity",
+            "unit_price": "Unit price"
+        }
+    },
+    "contracts": {
+        "title": "Contracts",
+        "new": "New contract",
+        "edit": "Edit contract",
+        "empty": "No contracts yet",
+        "quotation": "Quotation",
+        "none": "None",
+        "body": "Terms",
+        "print_heading": "Contract",
+        "accepted": "Accepted",
+        "record": "Record the client's acceptance",
+        "recorded_by": "Recorded by",
+        "accepted_name": "Who agreed",
+        "accepted_on": "Date",
+        "accepted_method": "How",
+        "not_signature": "This is a record of the agreement, not a legal electronic signature.",
+        "signature": "Signature",
+        "sides": {
+            "company": "The company",
+            "client": "The client"
+        },
+        "methods": {
+            "signed_paper": "Signed on paper",
+            "in_person": "In person",
+            "whatsapp": "WhatsApp",
+            "email": "Email",
+            "other": "Other"
+        },
+        "upload": "Upload a contract",
+        "file": "Contract file",
+        "files": "Files",
+        "add_file": "Add a file",
+        "file_hint": "PDF, Word, Excel, image or ZIP, up to 10 MB.",
+        "signed_on": "Signed on (if already signed)",
+        "signed_hint": "With a date, the contract is saved as accepted.",
+        "remove_file": "The file will be deleted for good."
     }
 }

@@ -115,6 +115,22 @@ class FinanceService
     }
 
     /**
+     * What a project earns: its contract value, less the referring company's share and what was spent on it.
+     *
+     * @return array{value: numeric-string, share: numeric-string, expenses: numeric-string, profit: numeric-string}
+     */
+    public function profit(Project $project): array
+    {
+        $value = $project->contract_value ?? '0.00';
+        $share = $project->commissionAmount() ?? '0.00';
+        $expenses = $this->sum($project->expenses()->whereNull('voided_at')->pluck('amount')->map(
+            fn (mixed $amount): string => (string) $amount,
+        )->all());
+
+        return ['value' => $value, 'share' => $share, 'expenses' => $expenses, 'profit' => bcsub(bcsub($value, $share, 2), $expenses, 2)];
+    }
+
+    /**
      * @param  array<mixed>  $amounts
      * @return numeric-string
      */

@@ -33,6 +33,22 @@ const links = [
     { key: 'site.contact', href: contact.url() },
 ];
 
+// The footer also carries the pages the content editor put there.
+const footerLinks = computed(() => [
+    ...links.map((link) => ({ ...link, label: undefined })),
+    ...site.value.footer.map((item) => ({
+        key: '',
+        href: item.url,
+        label: item.title,
+    })),
+]);
+
+const account = computed(() =>
+    page.props.auth.user
+        ? { href: dashboard(), label: 'site.my_account' }
+        : { href: login(), label: 'auth.log_in' },
+);
+
 const contactRows = computed(() =>
     (['email', 'phone', 'address', 'hours'] as const).filter(
         (key) => site.value.contact[key],
@@ -57,7 +73,7 @@ const contactRows = computed(() =>
                 </Link>
 
                 <nav
-                    class="hidden items-center gap-5 text-sm lg:flex"
+                    class="hidden items-center gap-5 text-sm whitespace-nowrap xl:flex"
                     :aria-label="$t('nav.menu')"
                 >
                     <Link
@@ -83,6 +99,11 @@ const contactRows = computed(() =>
                 <div class="flex items-center gap-1">
                     <LanguageSwitcher />
                     <ThemeToggle />
+                    <Button as-child size="sm" variant="outline">
+                        <Link :href="account.href">{{
+                            $t(account.label)
+                        }}</Link>
+                    </Button>
                     <Button as-child size="sm" class="hidden sm:inline-flex">
                         <Link :href="request()" prefetch>{{
                             $t('site.request')
@@ -91,7 +112,7 @@ const contactRows = computed(() =>
                     <Button
                         variant="ghost"
                         size="icon"
-                        class="lg:hidden"
+                        class="xl:hidden"
                         :aria-label="$t('nav.menu')"
                         :aria-expanded="open"
                         @click="open = !open"
@@ -103,7 +124,7 @@ const contactRows = computed(() =>
             </div>
             <nav
                 v-if="open"
-                class="flex flex-col gap-3 border-t px-5 py-4 lg:hidden"
+                class="flex flex-col gap-3 border-t px-5 py-4 xl:hidden"
             >
                 <Link
                     v-for="link in links"
@@ -129,75 +150,65 @@ const contactRows = computed(() =>
             <slot />
         </main>
 
-        <footer class="border-t">
-            <div
-                class="mx-auto grid w-full max-w-6xl gap-8 px-5 py-12 text-sm sm:grid-cols-2 lg:grid-cols-4"
-            >
-                <div class="space-y-3">
-                    <BrandLogo class="size-16" />
-                    <p class="font-semibold">{{ page.props.company.name }}</p>
-                </div>
-                <nav
-                    class="flex flex-col items-start gap-2"
-                    :aria-label="$t('site.quick_links')"
+        <footer class="border-t text-sm">
+            <div class="mx-auto w-full max-w-6xl px-5">
+                <div
+                    class="flex flex-col gap-5 py-8 md:flex-row md:items-center md:justify-between"
                 >
-                    <p class="font-semibold">{{ $t('site.quick_links') }}</p>
-                    <Link
-                        v-for="link in links"
-                        :key="link.key"
-                        :href="link.href"
-                        prefetch
-                        class="text-muted-foreground transition-colors hover:text-foreground"
-                    >
-                        {{ $t(link.key) }}
+                    <Link :href="home()" class="flex items-center gap-2">
+                        <BrandLogo class="size-9" />
+                        <span class="font-semibold">{{
+                            page.props.company.name
+                        }}</span>
                     </Link>
-                </nav>
-                <dl class="space-y-2">
-                    <div v-for="key in contactRows" :key="key">
-                        <dt class="text-muted-foreground">
-                            {{ $t(`site.${key}`) }}
-                        </dt>
-                        <dd><bdi>{{ site.contact[key] }}</bdi></dd>
-                    </div>
-                </dl>
-                <div class="flex flex-col items-start gap-2">
-                    <Button as-child size="sm">
-                        <Link :href="request()" prefetch>{{
-                            $t('site.request')
-                        }}</Link>
-                    </Button>
-                    <Link
-                        v-for="item in site.footer"
-                        :key="item.url"
-                        :href="item.url"
-                        prefetch
-                        >{{ item.title }}</Link
+                    <nav
+                        class="flex flex-wrap gap-x-5 gap-y-2"
+                        :aria-label="$t('site.quick_links')"
                     >
-                    <a
-                        v-for="(url, network) in site.social"
-                        :key="network"
-                        :href="url"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="capitalize"
-                        >{{ network }}</a
+                        <Link
+                            v-for="link in footerLinks"
+                            :key="link.href"
+                            :href="link.href"
+                            prefetch
+                            class="text-muted-foreground transition-colors hover:text-foreground"
+                        >
+                            {{ link.label ?? $t(link.key) }}
+                        </Link>
+                    </nav>
+                </div>
+
+                <div
+                    class="flex flex-col gap-3 border-t py-5 pb-20 text-xs text-muted-foreground md:flex-row md:items-center md:justify-between md:pe-16 md:pb-5"
+                >
+                    <p>
+                        © {{ year }} {{ page.props.company.name }}.
+                        {{ $t('site.rights') }}
+                    </p>
+                    <ul
+                        v-if="
+                            contactRows.length ||
+                            Object.keys(site.social).length
+                        "
+                        class="flex flex-wrap gap-x-5 gap-y-2"
                     >
-                    <Link
-                        :href="page.props.auth.user ? dashboard() : login()"
-                        class="text-muted-foreground"
-                    >
-                        {{
-                            page.props.auth.user
-                                ? $t('site.my_account')
-                                : $t('auth.log_in')
-                        }}
-                    </Link>
+                        <li v-for="key in contactRows" :key="key">
+                            <bdi>{{ site.contact[key] }}</bdi>
+                        </li>
+                        <li
+                            v-for="(url, network) in site.social"
+                            :key="network"
+                        >
+                            <a
+                                :href="url"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="capitalize transition-colors hover:text-foreground"
+                                >{{ network }}</a
+                            >
+                        </li>
+                    </ul>
                 </div>
             </div>
-            <p class="border-t py-4 text-center text-xs text-muted-foreground">
-                © {{ year }} {{ page.props.company.name }}.
-                {{ $t('site.rights') }}
-            </p>
         </footer>
 
         <a

@@ -53,7 +53,10 @@
             "money": "الحسابات"
         },
         "partners": "شركات الإحالة",
-        "invoices": "الفواتير"
+        "invoices": "الفواتير",
+        "expenses": "المصروفات",
+        "quotations": "عروض الأسعار",
+        "contracts": "العقود"
     },
     "auth": {
         "login_title": "تسجيل الدخول إلى حسابك",
@@ -211,7 +214,10 @@
             "employees": "الموظفون",
             "projects": "المشاريع",
             "tasks": "المهام",
-            "invoices": "الفواتير"
+            "invoices": "الفواتير",
+            "expenses": "المصروفات",
+            "quotations": "عروض الأسعار",
+            "contracts": "العقود"
         },
         "abilities": {
             "access": "دخول لوحة الإدارة",
@@ -431,7 +437,9 @@
         "subject": "الموضوع",
         "message": "الرسالة",
         "send": "إرسال",
-        "choose": "اختر…"
+        "choose": "اختر…",
+        "drop_file": "اسحب الملف وارميه هنا، أو",
+        "browse": "اختيار ملف"
     },
     "content": {
         "title": "محتوى الموقع",
@@ -880,5 +888,114 @@
         "banner": "أنت داخل بحساب {name}",
         "leave": "الرجوع لحسابي",
         "by": "بواسطة {name}"
+    },
+    "expenses": {
+        "title": "المصروفات",
+        "new": "مصروف جديد",
+        "edit": "تعديل المصروف",
+        "empty": "لا توجد مصروفات بعد",
+        "search": "ابحث في الوصف",
+        "all_categories": "كل التصنيفات",
+        "all_projects": "كل المشاريع",
+        "no_project": "بدون مشروع (مصروف للشركة)",
+        "profit": "ربح المشروع",
+        "value": "قيمة العقد",
+        "share": "نسبة شركة الإحالة",
+        "spent": "المصروفات",
+        "net": "الربح",
+        "fields": {
+            "currency": "العملة",
+            "spent_on": "التاريخ",
+            "category": "التصنيف",
+            "description": "الوصف",
+            "receipt": "الإيصال"
+        },
+        "categories": {
+            "hosting": "الاستضافة",
+            "domains": "الدومينات",
+            "software": "البرامج",
+            "salaries": "المرتبات",
+            "freelancers": "مستقلين",
+            "marketing": "التسويق",
+            "office": "المكتب",
+            "other": "أخرى"
+        }
+    },
+    "documents": {
+        "client": "العميل",
+        "title": "العنوان",
+        "for": "مقدم إلى",
+        "project": "المشروع",
+        "search": "ابحث بالرقم أو العنوان أو العميل",
+        "send": "تعليم كمرسل",
+        "send_hint": "بعد كده مش هينفع يتعدل.",
+        "cancel": "إلغاء",
+        "cancel_title": "سبب الإلغاء؟",
+        "statuses": {
+            "draft": "مسودة",
+            "sent": "مرسل",
+            "expired": "منتهي",
+            "accepted": "مقبول",
+            "rejected": "مرفوض",
+            "cancelled": "ملغي"
+        }
+    },
+    "quotations": {
+        "title": "عروض الأسعار",
+        "new": "عرض سعر جديد",
+        "edit": "تعديل عرض السعر",
+        "empty": "لا توجد عروض أسعار بعد",
+        "items": "البنود",
+        "add_item": "إضافة بند",
+        "print_heading": "عرض سعر",
+        "accept": "العميل وافق",
+        "accept_hint": "تسجيل إن العميل وافق على السعر ده.",
+        "reject": "العميل رفض",
+        "reject_hint": "تسجيل إن العميل رفض العرض.",
+        "convert": "إنشاء مشروع",
+        "convert_hint": "هيتعمل مشروع جديد بنفس العنوان والعميل والإجمالي.",
+        "fields": {
+            "valid_until": "صالح حتى",
+            "description": "الوصف",
+            "quantity": "الكمية",
+            "unit_price": "سعر الوحدة"
+        }
+    },
+    "contracts": {
+        "title": "العقود",
+        "new": "عقد جديد",
+        "edit": "تعديل العقد",
+        "empty": "لا توجد عقود بعد",
+        "quotation": "عرض السعر",
+        "none": "بدون",
+        "body": "نص الشروط",
+        "print_heading": "عقد",
+        "accepted": "تمت الموافقة",
+        "record": "تسجيل موافقة العميل",
+        "recorded_by": "سجلها",
+        "accepted_name": "مين وافق",
+        "accepted_on": "التاريخ",
+        "accepted_method": "الطريقة",
+        "not_signature": "ده تسجيل للاتفاق، مش توقيع إلكتروني قانوني.",
+        "signature": "التوقيع",
+        "sides": {
+            "company": "الشركة",
+            "client": "العميل"
+        },
+        "methods": {
+            "signed_paper": "توقيع على ورق",
+            "in_person": "شفهيًا في مقابلة",
+            "whatsapp": "واتساب",
+            "email": "الإيميل",
+            "other": "أخرى"
+        },
+        "upload": "رفع عقد جاهز",
+        "file": "ملف العقد",
+        "files": "الملفات",
+        "add_file": "إضافة ملف",
+        "file_hint": "PDF أو Word أو Excel أو صورة أو ZIP، بحد أقصى 10 ميجا.",
+        "signed_on": "تاريخ التوقيع (لو العقد متوقع خلاص)",
+        "signed_hint": "لو كتبت تاريخ، العقد هيتحفظ على إنه مقبول.",
+        "remove_file": "الملف هيتمسح نهائيًا."
     }
 }

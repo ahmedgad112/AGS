@@ -4,9 +4,11 @@ use App\Enums\Permission;
 use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\ClientController;
 use App\Http\Controllers\Admin\ContentController;
+use App\Http\Controllers\Admin\ContractController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DepartmentController;
 use App\Http\Controllers\Admin\EmployeeController;
+use App\Http\Controllers\Admin\ExpenseController;
 use App\Http\Controllers\Admin\InvoiceController;
 use App\Http\Controllers\Admin\LeadController;
 use App\Http\Controllers\Admin\MessageController;
@@ -14,6 +16,7 @@ use App\Http\Controllers\Admin\MilestoneController;
 use App\Http\Controllers\Admin\PartnerController;
 use App\Http\Controllers\Admin\PayoutController;
 use App\Http\Controllers\Admin\ProjectController;
+use App\Http\Controllers\Admin\QuotationController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\TaskController;
@@ -123,6 +126,56 @@ Route::middleware(['auth', 'verified', LogActivity::class, 'can:'.Permission::Ad
                 });
                 Route::get('{invoice}', 'show')->whereNumber('invoice')->name('show');
                 Route::get('{invoice}/print', 'paper')->whereNumber('invoice')->name('print');
+            });
+
+        Route::controller(ExpenseController::class)->middleware('can:'.Permission::ExpensesView->value)
+            ->prefix('expenses')->name('expenses.')->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::get('{expense}/receipt/{attachment}', 'receipt')->name('receipt');
+                Route::middleware('can:'.Permission::ExpensesManage->value)->group(function () {
+                    Route::post('/', 'store')->name('store');
+                    // POST, not PUT: a replaced receipt is uploaded as multipart.
+                    Route::post('{expense}', 'update')->name('update');
+                    Route::put('{expense}/void', 'void')->name('void');
+                });
+            });
+
+        Route::controller(QuotationController::class)->middleware('can:'.Permission::QuotationsView->value)
+            ->prefix('quotations')->name('quotations.')->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::middleware('can:'.Permission::QuotationsManage->value)->group(function () {
+                    Route::get('create', 'create')->name('create');
+                    Route::post('/', 'store')->name('store');
+                    Route::get('{quotation}/edit', 'edit')->name('edit');
+                    Route::put('{quotation}', 'update')->name('update');
+                    Route::put('{quotation}/send', 'send')->name('send');
+                    Route::put('{quotation}/accept', 'accept')->name('accept');
+                    Route::put('{quotation}/reject', 'reject')->name('reject');
+                    Route::put('{quotation}/cancel', 'cancel')->name('cancel');
+                    Route::post('{quotation}/project', 'convert')
+                        ->middleware('can:'.Permission::ProjectsCreate->value)->name('convert');
+                });
+                Route::get('{quotation}', 'show')->whereNumber('quotation')->name('show');
+                Route::get('{quotation}/print', 'paper')->whereNumber('quotation')->name('print');
+            });
+
+        Route::controller(ContractController::class)->middleware('can:'.Permission::ContractsView->value)
+            ->prefix('contracts')->name('contracts.')->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::middleware('can:'.Permission::ContractsManage->value)->group(function () {
+                    Route::get('create', 'create')->name('create');
+                    Route::post('/', 'store')->name('store');
+                    Route::get('{contract}/edit', 'edit')->name('edit');
+                    Route::put('{contract}', 'update')->name('update');
+                    Route::put('{contract}/send', 'send')->name('send');
+                    Route::put('{contract}/accept', 'accept')->name('accept');
+                    Route::put('{contract}/cancel', 'cancel')->name('cancel');
+                    Route::post('{contract}/files', 'storeFile')->name('files.store');
+                    Route::delete('{contract}/files/{attachment}', 'destroyFile')->name('files.destroy');
+                });
+                Route::get('{contract}', 'show')->whereNumber('contract')->name('show');
+                Route::get('{contract}/print', 'paper')->whereNumber('contract')->name('print');
+                Route::get('{contract}/files/{attachment}', 'downloadFile')->name('files.download');
             });
 
         Route::controller(PayoutController::class)

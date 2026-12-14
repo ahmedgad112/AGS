@@ -12,6 +12,7 @@ import { useI18n } from 'vue-i18n';
 import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import InputError from '@/components/InputError.vue';
 import ProjectMoney from '@/components/ProjectMoney.vue';
+import ProjectProfit from '@/components/ProjectProfit.vue';
 import QuickInvoiceButton from '@/components/QuickInvoiceButton.vue';
 import type { Money } from '@/components/ProjectMoney.vue';
 import SelectBox from '@/components/SelectBox.vue';
@@ -68,6 +69,12 @@ const props = defineProps<{
         assignees: string[];
     }[];
     money: Money | null;
+    profit: {
+        value: string;
+        share: string;
+        expenses: string;
+        profit: string;
+    } | null;
     team: { id: number; name: string }[];
     updates: {
         id: number;
@@ -104,7 +111,7 @@ const { date, dateTime, number } = useFormat();
 
 const tabs = [
     'overview',
-    ...(props.money ? (['money'] as const) : []),
+    ...(props.money || props.profit ? (['money'] as const) : []),
     'milestones',
     'tasks',
     'team',
@@ -457,12 +464,20 @@ const publish = () => router.post(portfolio.url(props.project.id));
             </form>
         </template>
 
-        <ProjectMoney
-            v-if="money && tab === 'money'"
-            :project-id="project.id"
-            :currency="project.currency"
-            :money="money"
-        />
+        <div v-if="tab === 'money'" class="space-y-4">
+            <ProjectProfit
+                v-if="profit"
+                :project-id="project.id"
+                :currency="project.currency"
+                :profit="profit"
+            />
+            <ProjectMoney
+                v-if="money"
+                :project-id="project.id"
+                :currency="project.currency"
+                :money="money"
+            />
+        </div>
 
         <template v-else-if="tab === 'milestones'">
             <ul v-if="milestones.length" class="divide-y rounded-lg border">

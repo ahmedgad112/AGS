@@ -130,6 +130,9 @@ class ProjectController extends Controller
                 'publish' => $user->can(Permission::ContentCreate->value),
             ],
             'money' => $user->can(Permission::InvoicesView->value) ? $this->money($project, $user) : null,
+            // Profit reveals the company share, so it needs the financial permission as well.
+            'profit' => $user->can(Permission::ExpensesView->value) && $user->can('financials', $project)
+                ? app(FinanceService::class)->profit($project) : null,
             'milestones' => $project->milestones()->with(['responsible:id,name', 'tasks.subtasks'])->orderBy('due_on')->get()
                 ->map(fn (ProjectMilestone $milestone): array => [
                     'id' => $milestone->id,

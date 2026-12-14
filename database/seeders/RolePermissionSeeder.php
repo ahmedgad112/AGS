@@ -51,7 +51,8 @@ class RolePermissionSeeder extends Seeder
                 Permission::ProjectsManageProgress, Permission::TasksManage,
             ],
             RoleName::Accountant => [...$staff, Permission::ProjectsViewAll, Permission::ProjectsFinancials,
-                Permission::InvoicesView, Permission::InvoicesManage],
+                Permission::InvoicesView, Permission::InvoicesManage, Permission::ExpensesView, Permission::ExpensesManage,
+                Permission::QuotationsView, Permission::QuotationsManage, Permission::ContractsView, Permission::ContractsManage],
             default => $staff,
         };
 

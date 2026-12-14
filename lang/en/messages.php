@@ -90,6 +90,21 @@ return [
         'archived' => 'Company archived.',
         'restored' => 'Company restored.',
     ],
+    'expenses' => [
+        'saved' => 'Expense saved.',
+        'voided' => 'Expense voided.',
+    ],
+    'quotations' => [
+        'saved' => 'Quotation saved.',
+        'updated' => 'Quotation updated.',
+        'not_allowed' => 'This is not possible in the quotation’s current state.',
+        'too_large' => 'The total is too large.',
+    ],
+    'contracts' => [
+        'saved' => 'Contract saved.',
+        'updated' => 'Contract updated.',
+        'not_allowed' => 'This is not possible in the contract’s current state.',
+    ],
     'invoices' => [
         'updated' => 'Payment updated.',
         'issued' => 'Invoice issued.',

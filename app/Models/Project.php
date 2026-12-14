@@ -124,6 +124,12 @@ class Project extends Model
         return $this->hasMany(Invoice::class);
     }
 
+    /** @return HasMany<Expense, $this> */
+    public function expenses(): HasMany
+    {
+        return $this->hasMany(Expense::class);
+    }
+
     /** @return HasMany<PartnerPayout, $this> */
     public function payouts(): HasMany
     {

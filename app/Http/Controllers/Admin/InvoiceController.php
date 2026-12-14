@@ -10,7 +10,7 @@ use App\Models\Invoice;
 use App\Models\InvoicePayment;
 use App\Models\Project;
 use App\Services\FinanceService;
-use App\Services\SettingsService;
+use App\Services\PaperService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -106,11 +106,9 @@ class InvoiceController extends Controller
     }
 
     /** The paper the client receives: nothing about referral companies or voided records. */
-    public function paper(Invoice $invoice, SettingsService $settings): Response
+    public function paper(Invoice $invoice, PaperService $paper): Response
     {
         $invoice->load('project.client');
-        $client = $invoice->project?->client;
-        $both = fn (string $key): array => ['ar' => $settings->get("{$key}_ar"), 'en' => $settings->get("{$key}_en")];
 
         return Inertia::render('admin/invoices/Print', [
             'invoice' => [
@@ -118,13 +116,7 @@ class InvoiceController extends Controller
                 'issued_on' => $invoice->issued_on->toDateString(),
                 'notes' => $invoice->notes,
             ],
-            'client' => [
-                'name' => $client?->getAttribute('name'),
-                'company' => $client?->getAttribute('company'),
-                'phone' => $client?->getAttribute('phone'),
-                'email' => $client?->getAttribute('email'),
-                'address' => $client?->getAttribute('address'),
-            ],
+            'client' => $paper->client($invoice->project?->client),
             'payments' => $invoice->payments()->whereNull('voided_at')->orderBy('paid_on')->orderBy('id')->get()
                 ->map(fn (InvoicePayment $payment): array => [
                     'id' => $payment->id,
@@ -132,13 +124,7 @@ class InvoiceController extends Controller
                     'paid_on' => $payment->paid_on->toDateString(),
                     'method' => $payment->method->value,
                 ]),
-            'issuer' => [
-                'name' => $both('company_name'),
-                'address' => $both('address'),
-                'email' => $settings->get('email'),
-                'phone' => $settings->get('phone'),
-                'logo' => $settings->branding()['logo'],
-            ],
+            'issuer' => $paper->issuer(),
         ]);
     }
 

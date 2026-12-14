@@ -56,7 +56,7 @@ class ProjectRequest extends FormRequest
             'contract_value' => $money,
             // Recorded money is in the project's currency, so it cannot change under it.
             'currency' => ['required', 'string', 'regex:/^[A-Z]{3}$/', ...($project instanceof Project
-                && ($project->invoices()->exists() || $project->payouts()->exists()) ? [Rule::in([$project->currency])] : [])],
+                && ($project->invoices()->exists() || $project->payouts()->exists() || $project->expenses()->exists()) ? [Rule::in([$project->currency])] : [])],
             'internal_cost' => $money,
             'live_url' => $link,
             'staging_url' => $link,
