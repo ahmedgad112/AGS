@@ -1,11 +1,11 @@
 <?php
 
 use App\Http\Controllers\ImpersonationController;
+use App\Http\Controllers\PortalController;
 use App\Http\Controllers\PreferenceController;
 use App\Http\Middleware\LogActivity;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use Inertia\Inertia;
 
 require __DIR__.'/site.php';
 
@@ -14,7 +14,16 @@ Route::patch('preferences', PreferenceController::class)->name('preferences.upda
 Route::middleware(['auth', 'verified', LogActivity::class])->group(function () {
     Route::get('dashboard', fn (Request $request) => $request->user()->isStaff()
         ? redirect()->route('admin.dashboard')
-        : Inertia::render('Dashboard'))->name('dashboard');
+        : app()->call([app(PortalController::class), 'home']))->name('dashboard');
+
+    Route::controller(PortalController::class)->prefix('portal')->name('portal.')->group(function () {
+        Route::get('projects/{project}', 'project')->whereNumber('project')->name('projects.show');
+        Route::get('projects/{project}/files/{attachment}', 'projectFile')->whereNumber(['project', 'attachment'])->name('projects.files');
+        Route::get('invoices/{invoice}', 'invoice')->whereNumber('invoice')->name('invoices.print');
+        Route::get('quotations/{quotation}', 'quotation')->whereNumber('quotation')->name('quotations.print');
+        Route::get('contracts/{contract}', 'contract')->whereNumber('contract')->name('contracts.print');
+        Route::get('contracts/{contract}/files/{attachment}', 'contractFile')->whereNumber(['contract', 'attachment'])->name('contracts.files');
+    });
 });
 
 require __DIR__.'/settings.php';

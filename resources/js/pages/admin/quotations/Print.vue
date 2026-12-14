@@ -25,6 +25,7 @@ defineProps<{
     }[];
     client: Recipient;
     issuer: Issuer;
+    back?: string;
 }>();
 </script>
 
@@ -36,7 +37,7 @@ defineProps<{
         :client="client"
         heading="quotations.print_heading"
         :code="quotation.code"
-        :back="show.url(quotation.id)"
+        :back="back ?? show.url(quotation.id)"
         :stamp="
             quotation.status === 'cancelled'
                 ? 'documents.statuses.cancelled'

@@ -2,9 +2,15 @@
 
 namespace App\Services;
 
+use App\Content\ContractBody;
 use App\Enums\ContractParty;
 use App\Models\Client;
 use App\Models\Contract;
+use App\Models\Invoice;
+use App\Models\InvoicePayment;
+use App\Models\Quotation;
+use App\Models\QuotationItem;
+use Carbon\CarbonInterface;
 
 /** What every printed document says about the two sides. */
 class PaperService
@@ -49,5 +55,126 @@ class PaperService
             'email' => $client?->email,
             'address' => $client?->getAttribute('address'),
         ];
+    }
+
+    /** @return array<string, mixed> */
+    public function invoiceRow(Invoice $invoice): array
+    {
+        return [
+            'id' => $invoice->id,
+            'code' => $invoice->code,
+            'project' => $invoice->project?->getAttribute('name'),
+            'client' => $invoice->project?->client?->getAttribute('name'),
+            'amount' => $invoice->amount,
+            'paid' => $invoice->paid_total,
+            'remaining' => $invoice->remaining(),
+            'currency' => $invoice->currency,
+            'due_on' => $invoice->due_on?->toDateString(),
+            'status' => $invoice->status(),
+        ];
+    }
+
+    /**
+     * The paper the client receives: nothing about referral companies or voided records.
+     *
+     * @return array<string, mixed>
+     */
+    public function invoice(Invoice $invoice): array
+    {
+        $invoice->load('project.client');
+
+        return [
+            'invoice' => [
+                ...$this->invoiceRow($invoice),
+                'issued_on' => $invoice->issued_on->toDateString(),
+                'notes' => $invoice->notes,
+            ],
+            'client' => $this->client($invoice->project?->client),
+            'payments' => $invoice->payments()->whereNull('voided_at')->orderBy('paid_on')->orderBy('id')->get()
+                ->map(fn (InvoicePayment $payment): array => [
+                    'id' => $payment->id,
+                    'amount' => $payment->amount,
+                    'paid_on' => $payment->paid_on->toDateString(),
+                    'method' => $payment->method->value,
+                ]),
+            'issuer' => $this->issuer(),
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    public function quotationRow(Quotation $quotation): array
+    {
+        return [
+            'id' => $quotation->id,
+            'code' => $quotation->code,
+            'title' => $quotation->title,
+            'client' => $quotation->client?->getAttribute('name'),
+            'total' => $quotation->total,
+            'currency' => $quotation->currency,
+            'valid_until' => $quotation->valid_until?->toDateString(),
+            'issued_on' => $this->day($quotation->created_at),
+            'status' => $quotation->state(),
+        ];
+    }
+
+    /** @return list<array<string, mixed>> */
+    public function quotationItems(Quotation $quotation): array
+    {
+        return array_values($quotation->items()->get()->map(fn (QuotationItem $item): array => [
+            'id' => $item->id,
+            'description' => $item->description,
+            'quantity' => $item->quantity,
+            'unit_price' => $item->unit_price,
+            'total' => $item->total,
+        ])->all());
+    }
+
+    /** @return array<string, mixed> */
+    public function quotation(Quotation $quotation): array
+    {
+        $quotation->load('client');
+
+        return [
+            'quotation' => [...$this->quotationRow($quotation), 'notes' => $quotation->notes],
+            'items' => $this->quotationItems($quotation),
+            'client' => $this->client($quotation->client),
+            'issuer' => $this->issuer(),
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    public function contractRow(Contract $contract): array
+    {
+        return [
+            'id' => $contract->id,
+            'code' => $contract->code,
+            'title' => $contract->title,
+            'client' => $contract->partyName(),
+            'party_type' => $contract->party_type->value,
+            'status' => $contract->status->value,
+            'issued_on' => $this->day($contract->created_at),
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    public function contract(Contract $contract): array
+    {
+        $contract->load(['client', 'employee.user', 'partner']);
+
+        return [
+            'contract' => [
+                ...$this->contractRow($contract),
+                'body' => ContractBody::html($contract->body),
+                'accepted_name' => $contract->accepted_name,
+                'accepted_on' => $contract->accepted_on?->toDateString(),
+            ],
+            'client' => $this->party($contract),
+            'issuer' => $this->issuer(),
+        ];
+    }
+
+    private function day(?CarbonInterface $moment): ?string
+    {
+        return $moment?->setTimezone((string) config('app.business_timezone'))->toDateString();
     }
 }

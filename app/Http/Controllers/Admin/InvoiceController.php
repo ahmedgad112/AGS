@@ -20,7 +20,7 @@ use Inertia\Response;
 
 class InvoiceController extends Controller
 {
-    public function __construct(private FinanceService $finance) {}
+    public function __construct(private FinanceService $finance, private PaperService $paper) {}
 
     public function index(Request $request): Response
     {
@@ -38,7 +38,7 @@ class InvoiceController extends Controller
                     ->orWhereHas('project', fn (Builder $query) => $query->where('name', 'like', "%{$search}%")
                         ->orWhereHas('client', fn (Builder $query) => $query->where('name', 'like', "%{$search}%")))))
                 ->latest('id')->paginate(20)->withQueryString()
-                ->through(fn (Invoice $invoice): array => $this->row($invoice)),
+                ->through(fn (Invoice $invoice): array => $this->paper->invoiceRow($invoice)),
             'totals' => $this->totals(),
             'shares' => $request->user()->can(Permission::ProjectsFinancials->value) ? $this->shares() : [],
         ]);
@@ -84,7 +84,7 @@ class InvoiceController extends Controller
 
         return Inertia::render('admin/invoices/Show', [
             'invoice' => [
-                ...$this->row($invoice),
+                ...$this->paper->invoiceRow($invoice),
                 'project_id' => $invoice->project_id,
                 'issued_on' => $invoice->issued_on->toDateString(),
                 'notes' => $invoice->notes,
@@ -105,27 +105,9 @@ class InvoiceController extends Controller
         ]);
     }
 
-    /** The paper the client receives: nothing about referral companies or voided records. */
-    public function paper(Invoice $invoice, PaperService $paper): Response
+    public function paper(Invoice $invoice): Response
     {
-        $invoice->load('project.client');
-
-        return Inertia::render('admin/invoices/Print', [
-            'invoice' => [
-                ...$this->row($invoice),
-                'issued_on' => $invoice->issued_on->toDateString(),
-                'notes' => $invoice->notes,
-            ],
-            'client' => $paper->client($invoice->project?->client),
-            'payments' => $invoice->payments()->whereNull('voided_at')->orderBy('paid_on')->orderBy('id')->get()
-                ->map(fn (InvoicePayment $payment): array => [
-                    'id' => $payment->id,
-                    'amount' => $payment->amount,
-                    'paid_on' => $payment->paid_on->toDateString(),
-                    'method' => $payment->method->value,
-                ]),
-            'issuer' => $paper->issuer(),
-        ]);
+        return Inertia::render('admin/invoices/Print', $this->paper->invoice($invoice));
     }
 
     public function cancel(Request $request, Invoice $invoice): RedirectResponse
@@ -165,23 +147,6 @@ class InvoiceController extends Controller
     private function reason(Request $request): string
     {
         return (string) $request->validate(['reason' => ['required', 'string', 'max:500']])['reason'];
-    }
-
-    /** @return array<string, mixed> */
-    private function row(Invoice $invoice): array
-    {
-        return [
-            'id' => $invoice->id,
-            'code' => $invoice->code,
-            'project' => $invoice->project?->getAttribute('name'),
-            'client' => $invoice->project?->client?->getAttribute('name'),
-            'amount' => $invoice->amount,
-            'paid' => $invoice->paid_total,
-            'remaining' => $invoice->remaining(),
-            'currency' => $invoice->currency,
-            'due_on' => $invoice->due_on?->toDateString(),
-            'status' => $invoice->status(),
-        ];
     }
 
     /**

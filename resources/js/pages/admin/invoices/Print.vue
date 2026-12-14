@@ -38,6 +38,7 @@ const props = defineProps<{
         phone: string | null;
         logo: string;
     };
+    back?: string;
 }>();
 
 const templates = ['classic', 'colorful', 'compact'] as const;
@@ -123,7 +124,7 @@ const compact = computed(() => template.value === 'compact');
             <Button class="bg-black text-white" @click="print">
                 {{ $t('invoices.print.button') }}
             </Button>
-            <Link :href="show(invoice.id)" class="underline">
+            <Link :href="back ?? show(invoice.id)" class="underline">
                 {{ $t('invoices.print.back') }}
             </Link>
         </div>

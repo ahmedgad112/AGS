@@ -7,7 +7,6 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\QuotationRequest;
 use App\Models\Client;
 use App\Models\Quotation;
-use App\Models\QuotationItem;
 use App\Services\PaperService;
 use App\Services\QuotationService;
 use Illuminate\Database\Eloquent\Builder;
@@ -18,7 +17,7 @@ use Inertia\Response;
 
 class QuotationController extends Controller
 {
-    public function __construct(private QuotationService $quotations) {}
+    public function __construct(private QuotationService $quotations, private PaperService $paper) {}
 
     public function index(Request $request): Response
     {
@@ -36,7 +35,7 @@ class QuotationController extends Controller
                     ->orWhere('title', 'like', "%{$search}%")
                     ->orWhereHas('client', fn (Builder $query) => $query->where('name', 'like', "%{$search}%"))))
                 ->latest('id')->paginate(20)->withQueryString()
-                ->through(fn (Quotation $quotation): array => $this->row($quotation)),
+                ->through(fn (Quotation $quotation): array => $this->paper->quotationRow($quotation)),
         ]);
     }
 
@@ -68,27 +67,20 @@ class QuotationController extends Controller
 
         return Inertia::render('admin/quotations/Show', [
             'quotation' => [
-                ...$this->row($quotation),
+                ...$this->paper->quotationRow($quotation),
                 'client_id' => $quotation->client_id,
                 'notes' => $quotation->notes,
                 'cancel_reason' => $quotation->cancel_reason,
                 'project_id' => $quotation->project_id,
                 'project' => $quotation->project?->getAttribute('name'),
             ],
-            'items' => $this->items($quotation),
+            'items' => $this->paper->quotationItems($quotation),
         ]);
     }
 
-    public function paper(Quotation $quotation, PaperService $paper): Response
+    public function paper(Quotation $quotation): Response
     {
-        $quotation->load('client');
-
-        return Inertia::render('admin/quotations/Print', [
-            'quotation' => [...$this->row($quotation), 'notes' => $quotation->notes],
-            'items' => $this->items($quotation),
-            'client' => $paper->client($quotation->client),
-            'issuer' => $paper->issuer(),
-        ]);
+        return Inertia::render('admin/quotations/Print', $this->paper->quotation($quotation));
     }
 
     public function send(Quotation $quotation): RedirectResponse
@@ -149,7 +141,7 @@ class QuotationController extends Controller
                 'currency' => $quotation->currency,
                 'valid_until' => $quotation->valid_until?->toDateString(),
                 'notes' => $quotation->notes,
-                'items' => $this->items($quotation),
+                'items' => $this->paper->quotationItems($quotation),
             ] : null,
             'client' => $client ?: null,
             'clients' => Client::query()
@@ -163,33 +155,5 @@ class QuotationController extends Controller
         Inertia::flash('toast', ['type' => 'success', 'message' => __('messages.quotations.updated')]);
 
         return back();
-    }
-
-    /** @return array<string, mixed> */
-    private function row(Quotation $quotation): array
-    {
-        return [
-            'id' => $quotation->id,
-            'code' => $quotation->code,
-            'title' => $quotation->title,
-            'client' => $quotation->client?->getAttribute('name'),
-            'total' => $quotation->total,
-            'currency' => $quotation->currency,
-            'valid_until' => $quotation->valid_until?->toDateString(),
-            'issued_on' => $quotation->created_at?->setTimezone((string) config('app.business_timezone'))->toDateString(),
-            'status' => $quotation->state(),
-        ];
-    }
-
-    /** @return list<array<string, mixed>> */
-    private function items(Quotation $quotation): array
-    {
-        return array_values($quotation->items()->get()->map(fn (QuotationItem $item): array => [
-            'id' => $item->id,
-            'description' => $item->description,
-            'quantity' => $item->quantity,
-            'unit_price' => $item->unit_price,
-            'total' => $item->total,
-        ])->all());
     }
 }

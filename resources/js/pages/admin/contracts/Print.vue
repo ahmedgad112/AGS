@@ -17,6 +17,7 @@ defineProps<{
     };
     client: Recipient;
     issuer: Issuer;
+    back?: string;
 }>();
 </script>
 
@@ -29,7 +30,7 @@ defineProps<{
         heading="contracts.print_heading"
         default-language="ar"
         :code="contract.code"
-        :back="show.url(contract.id)"
+        :back="back ?? show.url(contract.id)"
         :stamp="
             contract.status === 'cancelled'
                 ? 'documents.statuses.cancelled'

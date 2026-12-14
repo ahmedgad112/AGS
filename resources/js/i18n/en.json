@@ -1033,5 +1033,10 @@
         "numbers": "Numbered list",
         "table": "Insert table",
         "page_break": "Page break"
+    },
+    "portal": {
+        "projects": "My projects",
+        "updates": "Latest news",
+        "nothing": "Nothing here yet."
     }
 }

@@ -31,7 +31,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ContractController extends Controller
 {
-    public function __construct(private ContractService $contracts, private AttachmentService $attachments) {}
+    public function __construct(private ContractService $contracts, private AttachmentService $attachments, private PaperService $paper) {}
 
     public function index(Request $request): Response
     {
@@ -51,7 +51,7 @@ class ContractController extends Controller
                     ->orWhereHas('partner', fn (Builder $query) => $query->where('name', 'like', "%{$search}%"))
                     ->orWhereHas('employee.user', fn (Builder $query) => $query->where('name', 'like', "%{$search}%"))))
                 ->latest('id')->paginate(20)->withQueryString()
-                ->through(fn (Contract $contract): array => $this->row($contract)),
+                ->through(fn (Contract $contract): array => $this->paper->contractRow($contract)),
         ]);
     }
 
@@ -85,7 +85,7 @@ class ContractController extends Controller
 
         return Inertia::render('admin/contracts/Show', [
             'contract' => [
-                ...$this->row($contract),
+                ...$this->paper->contractRow($contract),
                 'body' => ContractBody::html($contract->body),
                 'quotation_id' => $contract->quotation_id,
                 'quotation' => $contract->quotation?->getAttribute('code'),
@@ -110,21 +110,11 @@ class ContractController extends Controller
         ]);
     }
 
-    public function paper(Contract $contract, PaperService $paper): Response
+    public function paper(Contract $contract): Response
     {
         $this->guard($contract);
-        $contract->load(['client', 'employee.user', 'partner']);
 
-        return Inertia::render('admin/contracts/Print', [
-            'contract' => [
-                ...$this->row($contract),
-                'body' => ContractBody::html($contract->body),
-                'accepted_name' => $contract->accepted_name,
-                'accepted_on' => $contract->accepted_on?->toDateString(),
-            ],
-            'client' => $paper->party($contract),
-            'issuer' => $paper->issuer(),
-        ]);
+        return Inertia::render('admin/contracts/Print', $this->paper->contract($contract));
     }
 
     public function send(Contract $contract): RedirectResponse
@@ -266,19 +256,5 @@ class ContractController extends Controller
         Inertia::flash('toast', ['type' => 'success', 'message' => __('messages.contracts.updated')]);
 
         return back();
-    }
-
-    /** @return array<string, mixed> */
-    private function row(Contract $contract): array
-    {
-        return [
-            'id' => $contract->id,
-            'code' => $contract->code,
-            'title' => $contract->title,
-            'client' => $contract->partyName(),
-            'party_type' => $contract->party_type->value,
-            'status' => $contract->status->value,
-            'issued_on' => $contract->created_at?->setTimezone((string) config('app.business_timezone'))->toDateString(),
-        ];
     }
 }
