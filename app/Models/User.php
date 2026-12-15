@@ -24,6 +24,7 @@ use Spatie\Permission\Traits\HasRoles;
  * @property string $name
  * @property string $email
  * @property Carbon|null $email_verified_at
+ * @property string|null $issued_password
  * @property string $password
  * @property string|null $two_factor_secret
  * @property string|null $two_factor_recovery_codes
@@ -36,7 +37,7 @@ use Spatie\Permission\Traits\HasRoles;
  * @property string|null $theme
  */
 #[Fillable(['name', 'email', 'password'])]
-#[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
+#[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token', 'issued_password'])]
 class User extends Authenticatable implements HasLocalePreference, MustVerifyEmail, PasskeyUser
 {
     /** @use HasFactory<UserFactory> */
@@ -54,10 +55,21 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
     {
         return [
             'email_verified_at' => 'datetime',
+            'issued_password' => 'encrypted',
             'password' => 'hashed',
             'two_factor_confirmed_at' => 'datetime',
             'is_active' => 'boolean',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        // A password changed any other way is theirs: the copy we made no longer opens the account.
+        static::updating(function (User $user): void {
+            if ($user->isDirty('password') && ! $user->isDirty('issued_password')) {
+                $user->setAttribute('issued_password', null);
+            }
+        });
     }
 
     public function preferredLocale(): ?string

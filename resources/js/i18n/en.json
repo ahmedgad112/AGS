@@ -1072,7 +1072,10 @@
             "sent": "Sent",
             "failed": "Failed"
         },
-        "webmail": "Webmail"
+        "webmail": "Webmail",
+        "password_saved": "The password we made for them will be sent again, unchanged.",
+        "password_own": "They chose their own password, so it is not changed. The email tells them to use it, with a reset link.",
+        "password_new": "They have never signed in, so a password will be made and saved for them."
     },
     "inbox_mail": {
         "title": "Inbox",

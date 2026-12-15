@@ -2,7 +2,6 @@
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import { Send } from '@lucide/vue';
 import { computed, ref } from 'vue';
-import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import SelectBox from '@/components/SelectBox.vue';
 import FormField from '@/components/site/FormField.vue';
 import { Button } from '@/components/ui/button';
@@ -15,6 +14,7 @@ type Template = { key: string; name: string; subject: string; body: string };
 const props = defineProps<{
     recipient: { id: number; name: string; email: string };
     templates: Template[];
+    password: 'saved' | 'own' | 'new';
 }>();
 
 defineOptions({
@@ -36,11 +36,9 @@ const fill = () => {
     }
 };
 
-// A password in the message replaces the one they have, so it asks first.
-const resets = computed(() => form.body.includes('{password}'));
-const confirming = ref(false);
-const send = () => form.post(store.url(props.recipient.id));
-const submit = () => (resets.value ? (confirming.value = true) : send());
+// Says which password will go, when the message asks for one.
+const carriesPassword = computed(() => form.body.includes('{password}'));
+const submit = () => form.post(store.url(props.recipient.id));
 </script>
 
 <template>
@@ -105,10 +103,10 @@ const submit = () => (resets.value ? (confirming.value = true) : send());
         </FormField>
 
         <p
-            v-if="resets"
+            v-if="carriesPassword"
             class="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm"
         >
-            {{ $t('emails.password_warning') }}
+            {{ $t(`emails.password_${password}`) }}
         </p>
 
         <div class="flex gap-2">
@@ -119,12 +117,5 @@ const submit = () => (resets.value ? (confirming.value = true) : send());
                 <Link :href="index()">{{ $t('common.cancel') }}</Link>
             </Button>
         </div>
-
-        <ConfirmDialog
-            v-model:open="confirming"
-            :title="$t('emails.send')"
-            :description="$t('emails.password_warning')"
-            @confirm="send"
-        />
     </form>
 </template>

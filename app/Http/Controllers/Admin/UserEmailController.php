@@ -32,6 +32,7 @@ class UserEmailController extends Controller
 
         return Inertia::render('admin/users/Email', [
             'recipient' => ['id' => $user->id, 'name' => $user->name, 'email' => $user->email],
+            'password' => $this->passwordCase($user),
             'templates' => $this->templates($request->user(), $user),
         ]);
     }
@@ -44,16 +45,24 @@ class UserEmailController extends Controller
             'body' => ['required', 'string', 'max:5000'],
         ]);
 
-        // Passwords are not stored readably, so sending one means making a new one.
-        $password = str_contains($data['body'], '{password}') ? $this->newPassword() : null;
+        $wanted = str_contains($data['body'], '{password}');
 
-        if ($password !== null && ($user->is($request->user()) || ! $user->is_active)) {
+        if ($wanted && ($user->is($request->user()) || ! $user->is_active)) {
             throw ValidationException::withMessages(['body' => __('messages.emails.no_password')]);
         }
 
+        // Ours is sent again as it is; theirs cannot be read and is left alone; with neither, one is made.
+        $case = $wanted ? $this->passwordCase($user) : null;
+        $password = $case === 'new' ? $this->newPassword() : null;
+        $shown = match ($case) {
+            'saved' => (string) $user->issued_password,
+            'own' => (string) __('emails.own_password', ['url' => route('password.request')], $user->preferredLocale() ?: 'ar'),
+            default => (string) $password,
+        };
+
         $values = ['{name}' => $user->name, '{email}' => $user->email, '{login_url}' => route('login')];
         $subject = strtr($data['subject'], $values);
-        $body = strtr($data['body'], [...$values, '{password}' => (string) $password]);
+        $body = strtr($data['body'], [...$values, '{password}' => $shown]);
 
         try {
             Mail::to($user->email)->send(new AdminMessage($subject, $body, $user->preferredLocale() ?: 'ar'));
@@ -66,7 +75,7 @@ class UserEmailController extends Controller
 
         // Only after it went out, so nobody is locked out by a password they never received.
         if ($password !== null) {
-            $user->forceFill(['password' => $password, 'remember_token' => Str::random(60)]);
+            $user->forceFill(['password' => $password, 'issued_password' => $password, 'remember_token' => Str::random(60)]);
             $user->save();
 
             // They can only have read it at this address.
@@ -79,6 +88,22 @@ class UserEmailController extends Controller
         Inertia::flash('toast', ['type' => 'success', 'message' => __('messages.emails.sent')]);
 
         return to_route('admin.users.index');
+    }
+
+    /**
+     * 'saved': a password we made and still hold. 'own': one they chose, which nobody can read.
+     * 'new': the account was never used, so there is nothing to lose by making one.
+     */
+    private function passwordCase(User $user): string
+    {
+        if ($user->issued_password !== null) {
+            return 'saved';
+        }
+
+        $used = $user->email_verified_at !== null
+            || AuditLog::where('user_id', $user->id)->where('event', 'login')->exists();
+
+        return $used ? 'own' : 'new';
     }
 
     /** Letters and digits only, without the ones that look alike, so it is easy to copy by eye. */

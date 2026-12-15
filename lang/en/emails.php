@@ -3,8 +3,9 @@
 /** Ready messages. {name} {email} {password} and {login_url} are filled when the email is sent. */
 return [
     'sign_in' => 'Sign in',
+    'own_password' => 'the password you chose (forgot it? :url)',
     'account' => [
-        'name' => 'Account details (with a new password)',
+        'name' => 'Account details',
         'subject' => 'Your :app account',
         'body' => "Hello {name},\n\nHere is your account on :app:\n\nEmail: {email}\nPassword: {password}\nSign in: {login_url}\n\nPlease change the password in your settings after you sign in.",
     ],

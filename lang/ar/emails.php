@@ -3,8 +3,9 @@
 /** Ready messages. {name} {email} {password} and {login_url} are filled when the email is sent. */
 return [
     'sign_in' => 'تسجيل الدخول',
+    'own_password' => 'كلمة المرور اللي انت حاططها (لو نسيتها من هنا: :url)',
     'account' => [
-        'name' => 'بيانات الحساب (بباسورد جديد)',
+        'name' => 'بيانات الحساب',
         'subject' => 'بيانات حسابك في :app',
         'body' => "أهلاً {name}،\n\nده حسابك على نظام :app:\n\nالإيميل: {email}\nكلمة المرور: {password}\nرابط الدخول: {login_url}\n\nياريت تغيّر كلمة المرور من الإعدادات بعد أول دخول.",
     ],

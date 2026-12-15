@@ -2,11 +2,13 @@
 
 use App\Enums\RoleName;
 use App\Mail\AdminMessage;
+use App\Models\AuditLog;
 use App\Models\Client;
 use App\Models\Invoice;
 use App\Models\Project;
 use App\Models\User;
 use Database\Seeders\RolePermissionSeeder;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 
@@ -116,4 +118,36 @@ test('every email that goes out is listed, without its text', function () {
         ->where('logs.data.0.subject', 'Your account')->where('logs.data.0.status', 'sent')->missing('logs.data.0.body'));
     $pm = User::factory()->create()->assignRole(RoleName::ProjectManager->value);
     $this->actingAs($pm)->get(route('admin.emails.index'))->assertForbidden();
+});
+
+test('a password we made is sent again as it is, until they change it', function () {
+    Mail::fake();
+    $data = ['subject' => 'x', 'body' => 'P:{password}'];
+    $url = route('admin.users.email.store', $this->target);
+
+    $this->post($url, $data);
+    $first = $this->target->fresh()->issued_password;
+    $this->post($url, $data);
+
+    Mail::assertSent(AdminMessage::class, fn (AdminMessage $mail) => $mail->body === "P:{$first}");
+    Mail::assertSentCount(2);
+    expect($first)->not->toBeNull()->and(Hash::check($first, $this->target->fresh()->password))->toBeTrue()
+        // Encrypted in the database and never in the audit log.
+        ->and(DB::table('users')->where('id', $this->target->id)->value('issued_password'))->not->toContain($first)
+        ->and(AuditLog::get()->toJson())->not->toContain($first);
+
+    $this->target->fresh()->update(['password' => 'their-own-choice']);
+    expect($this->target->fresh()->issued_password)->toBeNull();
+});
+
+test('a password they chose is never replaced', function () {
+    Mail::fake();
+    $this->target->forceFill(['email_verified_at' => now()])->save();
+
+    $this->post(route('admin.users.email.store', $this->target), ['subject' => 'x', 'body' => 'P:{password}'])
+        ->assertSessionHasNoErrors();
+
+    Mail::assertSent(AdminMessage::class, fn (AdminMessage $mail) => str_contains($mail->body, route('password.request')));
+    expect(Hash::check('the-old-one', $this->target->fresh()->password))->toBeTrue()
+        ->and($this->target->fresh()->issued_password)->toBeNull();
 });
