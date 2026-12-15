@@ -41,7 +41,7 @@ class PasswordCodeController extends Controller
         $perAddress = 'password-code:'.$email;
         $perVisitor = 'password-code-ip:'.$request->ip();
 
-        if ($this->codes->lockedFor($email) === 0 && ! RateLimiter::tooManyAttempts($perAddress, self::CODES) && ! RateLimiter::tooManyAttempts($perVisitor, 10)) {
+        if ($this->codes->lockedFor($email) === 0 && $this->codes->resendIn($email) === 0 && ! RateLimiter::tooManyAttempts($perAddress, self::CODES) && ! RateLimiter::tooManyAttempts($perVisitor, 10)) {
             RateLimiter::hit($perAddress, 3600);
             RateLimiter::hit($perVisitor, 600);
 
@@ -66,7 +66,7 @@ class PasswordCodeController extends Controller
 
         return $email === null
             ? to_route('password.request')
-            : Inertia::render('auth/PasswordCode', ['email' => $email, 'lockedFor' => $this->codes->lockedFor($email)]);
+            : Inertia::render('auth/PasswordCode', ['email' => $email, 'lockedFor' => $this->codes->lockedFor($email), 'resendIn' => $this->codes->resendIn($email)]);
     }
 
     /** Step one: the code alone. */
@@ -80,13 +80,18 @@ class PasswordCodeController extends Controller
 
         $input = $request->validate(['code' => ['required', 'string', 'digits:6']]);
 
-        // The same words for a wrong code, an old one and an address with no account.
-        if (! $this->codes->check($email, $input['code']) || $this->account($email) === null) {
+        // The same words for a wrong or old code, whether or not the address has an account.
+        if (! $this->codes->check($email, $input['code'])) {
             $left = $this->codes->left($email);
 
             throw ValidationException::withMessages(['code' => $this->codes->lockedFor($email) > 0
                 ? __('messages.password_code.locked', ['minutes' => PasswordCodes::LOCK_MINUTES])
                 : __('messages.password_code.wrong', ['left' => $left])]);
+        }
+
+        // Only whoever reads this mailbox can get here, so saying there is no account tells nobody else.
+        if ($this->account($email) === null) {
+            throw ValidationException::withMessages(['code' => __('messages.password_code.no_account', ['email' => $email])]);
         }
 
         // A code is used once; what it opened lasts a few minutes, for this browser only.

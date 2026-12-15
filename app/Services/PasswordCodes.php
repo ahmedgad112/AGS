@@ -19,11 +19,15 @@ class PasswordCodes
 
     public const int LOCK_MINUTES = 5;
 
+    /** The wait between one code and the next. */
+    public const int RESEND_SECONDS = 60;
+
     /** A new code for this address, replacing the one before. */
     public function make(string $email): string
     {
         $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
         Cache::put($this->key('code', $email), Hash::make($code), now()->addMinutes(self::MINUTES));
+        Cache::put($this->key('sent', $email), now()->addSeconds(self::RESEND_SECONDS)->getTimestamp(), self::RESEND_SECONDS);
 
         return $code;
     }
@@ -66,6 +70,12 @@ class PasswordCodes
     public function lockedFor(string $email): int
     {
         return max(0, (int) Cache::get($this->key('lock', $email), 0) - now()->getTimestamp());
+    }
+
+    /** Seconds until another code may be sent; zero when it may now. */
+    public function resendIn(string $email): int
+    {
+        return max(0, (int) Cache::get($this->key('sent', $email), 0) - now()->getTimestamp());
     }
 
     /** Clears the code and the count. A wait that has started still runs. */

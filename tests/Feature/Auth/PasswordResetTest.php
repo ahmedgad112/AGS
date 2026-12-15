@@ -167,7 +167,31 @@ test('one address is sent five codes an hour at most', function () {
 
     foreach (range(1, 7) as $i) {
         $this->post(route('password.email'), ['email' => 'nobody@example.com'])->assertRedirect(route('password.code'));
+        $this->travel(61)->seconds();
     }
 
     Mail::assertSentCount(5);
+});
+
+test('another code waits a minute, and the screen counts it', function () {
+    Mail::fake();
+    $email = 'nobody@example.com';
+
+    $this->post(route('password.email'), ['email' => $email]);
+    $this->post(route('password.email'), ['email' => $email]);
+    Mail::assertSentCount(1);
+    $this->get(route('password.code'))->assertInertia(fn ($page) => $page->where('resendIn', fn (int $seconds) => $seconds > 50));
+
+    $this->travel(61)->seconds();
+    $this->post(route('password.email'), ['email' => $email]);
+    Mail::assertSentCount(2);
+});
+
+test('only someone who reads the mailbox learns it has no account', function () {
+    Mail::fake();
+    $this->post(route('password.email'), ['email' => 'typo@example.com']);
+
+    $this->post(route('password.code.check'), ['code' => sentCode('typo@example.com')])
+        ->assertSessionHasErrors(['code' => __('messages.password_code.no_account', ['email' => 'typo@example.com'])]);
+    $this->get(route('password.new'))->assertRedirect(route('password.request'));
 });

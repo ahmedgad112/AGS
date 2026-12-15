@@ -106,6 +106,7 @@ return [
         'not_allowed' => 'This is not possible in the contract’s current state.',
     ],
     'password_code' => [
+        'no_account' => 'The code is right, but there is no account for :email. Check the spelling of the address.',
         'wrong' => 'The code is wrong or has expired. Attempts left: :left',
         'locked' => 'Too many wrong attempts. Wait :minutes minutes.',
         'changed' => 'Your password was changed. Sign in with the new one.',

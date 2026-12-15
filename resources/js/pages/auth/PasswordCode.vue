@@ -22,7 +22,11 @@ defineOptions({
     },
 });
 
-const props = defineProps<{ email: string; lockedFor: number }>();
+const props = defineProps<{
+    email: string;
+    lockedFor: number;
+    resendIn: number;
+}>();
 
 // The wait, counted down in front of them.
 const seconds = ref(props.lockedFor);
@@ -30,9 +34,19 @@ watch(
     () => props.lockedFor,
     (value) => (seconds.value = value),
 );
+// The shorter wait before another code can be asked for.
+const cooling = ref(props.resendIn);
+watch(
+    () => props.resendIn,
+    (value) => (cooling.value = value),
+);
 useIntervalFn(() => {
     if (seconds.value > 0) {
         seconds.value--;
+    }
+
+    if (cooling.value > 0) {
+        cooling.value--;
     }
 }, 1000);
 const locked = computed(() => seconds.value > 0);
@@ -111,10 +125,13 @@ const submit = () => {
             <button
                 type="button"
                 class="underline underline-offset-4 disabled:no-underline disabled:opacity-50"
-                :disabled="locked || again.processing"
+                :disabled="locked || cooling > 0 || again.processing"
                 @click="resend"
             >
                 {{ $t('auth.resend_code') }}
+                <bdi v-if="!locked && cooling > 0" class="tabular-nums">
+                    ({{ cooling }})
+                </bdi>
             </button>
             <TextLink :href="login()">{{ $t('auth.log_in_link') }}</TextLink>
         </div>
