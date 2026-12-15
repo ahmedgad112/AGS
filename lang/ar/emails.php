@@ -3,6 +3,10 @@
 /** Ready messages. {name} {email} {password} and {login_url} are filled when the email is sent. */
 return [
     'sign_in' => 'تسجيل الدخول',
+    'code' => [
+        'subject' => 'كود استعادة كلمة المرور',
+        'body' => "كود استعادة كلمة المرور بتاعك:\n\n:code\n\nالكود شغال لمدة :minutes دقايق. لو انت مطلبتوش، تجاهل الرسالة دي.",
+    ],
     'own_password' => 'كلمة المرور اللي انت حاططها (لو نسيتها من هنا: :url)',
     'account' => [
         'name' => 'بيانات الحساب',

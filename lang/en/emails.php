@@ -3,6 +3,10 @@
 /** Ready messages. {name} {email} {password} and {login_url} are filled when the email is sent. */
 return [
     'sign_in' => 'Sign in',
+    'code' => [
+        'subject' => 'Your password reset code',
+        'body' => "Your password reset code:\n\n:code\n\nIt works for :minutes minutes. If you did not ask for it, ignore this message.",
+    ],
     'own_password' => 'the password you chose (forgot it? :url)',
     'account' => [
         'name' => 'Account details',

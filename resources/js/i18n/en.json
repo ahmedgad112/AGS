@@ -70,8 +70,8 @@
         "forgot_link": "Forgot your password?",
         "remember": "Remember me",
         "forgot_title": "Forgot password",
-        "forgot_description": "Enter your email to receive a password reset link",
-        "send_reset_link": "Email password reset link",
+        "forgot_description": "Enter your email and we will send you a 6-digit code",
+        "send_reset_link": "Send me a code",
         "return_to": "Or, return to",
         "log_in_link": "log in",
         "reset_title": "Reset password",
@@ -97,7 +97,16 @@
         "use_code": "log in using an authentication code",
         "use_recovery": "log in using a recovery code",
         "or_you_can": "or you can",
-        "enter_recovery": "Enter recovery code"
+        "enter_recovery": "Enter recovery code",
+        "code": "Code",
+        "new_password": "New password",
+        "resend_code": "Send another code",
+        "reset_code_title": "Enter the code",
+        "reset_code_description": "If this email has an account, the code will let you choose a new password",
+        "choose_password_title": "New password",
+        "choose_password_description": "Choose the password you will sign in with",
+        "check_code": "Check the code",
+        "wait_to_try": "You can try again in"
     },
     "account": {
         "heading": "Settings",

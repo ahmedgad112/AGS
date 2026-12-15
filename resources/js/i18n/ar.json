@@ -70,8 +70,8 @@
         "forgot_link": "نسيت كلمة المرور؟",
         "remember": "تذكرني",
         "forgot_title": "استعادة كلمة المرور",
-        "forgot_description": "أدخل بريدك لنرسل لك رابط تعيين كلمة مرور جديدة",
-        "send_reset_link": "إرسال رابط الاستعادة",
+        "forgot_description": "اكتب إيميلك وهنبعتلك كود من 6 أرقام",
+        "send_reset_link": "ابعتلي الكود",
         "return_to": "أو ارجع إلى",
         "log_in_link": "تسجيل الدخول",
         "reset_title": "تعيين كلمة المرور",
@@ -97,7 +97,16 @@
         "use_code": "الدخول برمز التحقق",
         "use_recovery": "الدخول برمز استرداد",
         "or_you_can": "أو يمكنك",
-        "enter_recovery": "أدخل رمز الاسترداد"
+        "enter_recovery": "أدخل رمز الاسترداد",
+        "code": "الكود",
+        "new_password": "كلمة المرور الجديدة",
+        "resend_code": "ابعت كود تاني",
+        "reset_code_title": "اكتب الكود",
+        "reset_code_description": "لو الإيميل ده ليه حساب، الكود هيخليك تعمل كلمة مرور جديدة",
+        "choose_password_title": "كلمة مرور جديدة",
+        "choose_password_description": "اختار كلمة المرور اللي هتدخل بيها",
+        "check_code": "تأكيد الكود",
+        "wait_to_try": "تقدر تحاول تاني بعد"
     },
     "account": {
         "heading": "الإعدادات",

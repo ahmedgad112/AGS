@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ClientPreviewController;
 use App\Http\Controllers\ImpersonationController;
+use App\Http\Controllers\PasswordCodeController;
 use App\Http\Controllers\PortalController;
 use App\Http\Controllers\PreferenceController;
 use App\Http\Middleware\LogActivity;
@@ -27,6 +28,16 @@ Route::middleware(['auth', 'verified', LogActivity::class])->group(function () {
         Route::get('contracts/{contract}', 'contract')->whereNumber('contract')->name('contracts.print');
         Route::get('contracts/{contract}/files/{attachment}', 'contractFile')->whereNumber(['contract', 'attachment'])->name('contracts.files');
     });
+});
+
+// Takes over Fortify's "send me a link": the same answer and a code for any address typed.
+// The reset-link pages stay for invitations.
+Route::middleware('guest')->controller(PasswordCodeController::class)->group(function () {
+    Route::post('forgot-password', 'send')->middleware('throttle:20,1')->name('password.email');
+    Route::get('password/code', 'show')->name('password.code');
+    Route::post('password/code', 'check')->middleware('throttle:30,1')->name('password.code.check');
+    Route::get('password/new', 'edit')->name('password.new');
+    Route::post('password/new', 'reset')->middleware('throttle:10,1')->name('password.new.store');
 });
 
 require __DIR__.'/settings.php';
