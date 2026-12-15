@@ -56,7 +56,9 @@
         "invoices": "Invoices",
         "expenses": "Expenses",
         "quotations": "Quotations",
-        "contracts": "Contracts"
+        "contracts": "Contracts",
+        "emails": "Emails",
+        "inbox": "Inbox"
     },
     "auth": {
         "login_title": "Log in to your account",
@@ -296,7 +298,9 @@
             "technologies_changed": "Technologies changed",
             "assignees_changed": "Assignees changed",
             "impersonation_started": "Signed in as another user",
-            "impersonation_stopped": "Returned from another user"
+            "impersonation_stopped": "Returned from another user",
+            "email_sent": "Sent an email",
+            "client_preview_started": "Opened a client portal"
         },
         "subjects": {
             "User": "User",
@@ -881,13 +885,19 @@
         "quick": "Create invoice",
         "quick_rest": "What is left of the project price",
         "quick_percent": "A percentage of the project price (%)",
-        "quick_amount": "Another amount"
+        "quick_amount": "Another amount",
+        "publish": "Publish to client",
+        "unpublish": "Unpublish",
+        "published": "Published",
+        "unpublished": "Not published"
     },
     "impersonation": {
         "start": "Sign in as",
         "banner": "You are signed in as {name}",
         "leave": "Back to my account",
-        "by": "by {name}"
+        "by": "by {name}",
+        "no_account": "No account yet. Invite them first.",
+        "preview_banner": "You are seeing the portal as {name} sees it."
     },
     "expenses": {
         "title": "Expenses",
@@ -1037,6 +1047,92 @@
     "portal": {
         "projects": "My projects",
         "updates": "Latest news",
-        "nothing": "Nothing here yet."
+        "nothing": "Nothing here yet.",
+        "due": "Left to pay",
+        "intro": "Follow your projects and see your papers."
+    },
+    "emails": {
+        "title": "Send an email",
+        "template": "Ready message",
+        "subject": "Subject",
+        "body": "Message",
+        "send": "Send",
+        "button": "Email",
+        "placeholders": "{'{'}name{'}'} {'{'}email{'}'} {'{'}password{'}'} {'{'}login_url{'}'} are filled in when it is sent.",
+        "password_warning": "A new password will be made and the current one will stop working.",
+        "page": "Emails",
+        "to": "Choose a recipient",
+        "write": "Write",
+        "inbox": "Incoming mail",
+        "inbox_hint": "Read and answer mail sent to the company address.",
+        "open_inbox": "Open the inbox",
+        "log": "Sent emails",
+        "empty": "Nothing has been sent since this log began",
+        "statuses": {
+            "sent": "Sent",
+            "failed": "Failed"
+        },
+        "webmail": "Webmail"
+    },
+    "inbox_mail": {
+        "title": "Inbox",
+        "refresh": "Refresh",
+        "empty": "No messages",
+        "new": "New",
+        "no_subject": "(no subject)",
+        "reply": "Reply",
+        "not_configured": "The mailbox password is not set on this server yet.",
+        "unreachable": "The mail server could not be reached. Try again in a moment."
+    },
+    "designer": {
+        "title": "Edit design",
+        "hint": "Click a piece to change it, or drag it to move it. Arrows nudge; Delete removes.",
+        "add_text": "Text",
+        "add_box": "Box",
+        "add_line": "Line",
+        "add_logo": "Logo",
+        "add_payments": "Payments table",
+        "unsaved": "Unsaved changes",
+        "save_publish": "Save and publish",
+        "save_default": "Save for all invoices",
+        "reset": "Company design",
+        "reset_hint": "The changes made to this invoice only will be dropped.",
+        "words": "Text",
+        "insert": "Or insert data inside the words…",
+        "font": "Font",
+        "size": "Size",
+        "color": "Colour",
+        "radius": "Corners",
+        "x": "X",
+        "y": "Y",
+        "w": "Width",
+        "h": "Height",
+        "copy": "Copy",
+        "front": "To front",
+        "behind": "To back",
+        "names": {
+            "code": "Invoice number",
+            "project": "Project",
+            "client": "Client name",
+            "client_company": "Client company",
+            "client_phone": "Client phone",
+            "client_email": "Client email",
+            "amount": "Total",
+            "paid": "Paid",
+            "remaining": "Remaining",
+            "issued_on": "Issue date",
+            "due_on": "Due date",
+            "notes": "Notes",
+            "status": "Status",
+            "company": "Our name",
+            "company_phone": "Our phone",
+            "company_email": "Our email",
+            "company_address": "Our address"
+        },
+        "hide": "Hide",
+        "unhide": "Show",
+        "hidden_list": "Hidden pieces",
+        "beside": "Show beside it",
+        "nothing": "Nothing"
     }
 }

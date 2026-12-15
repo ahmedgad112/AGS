@@ -18,6 +18,13 @@ export default defineConfig({
                 bunny('Cairo', {
                     weights: [400, 500, 600, 700],
                 }),
+                // Offered in the invoice designer.
+                bunny('Tajawal', {
+                    weights: [400, 700],
+                }),
+                bunny('Amiri', {
+                    weights: [400, 700],
+                }),
             ],
         }),
         inertia(),

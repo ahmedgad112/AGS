@@ -91,7 +91,7 @@ const applySoon = useDebounceFn(apply, 300);
             </select>
         </div>
 
-        <ul v-if="contracts.data.length" class="divide-y rounded-lg border">
+        <ul v-if="contracts.data.length" class="cards">
             <li v-for="contract in contracts.data" :key="contract.id">
                 <Link
                     :href="show(contract.id)"

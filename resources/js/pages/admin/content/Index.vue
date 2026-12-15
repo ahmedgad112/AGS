@@ -79,7 +79,7 @@ const remove = () => {
             </Button>
         </div>
 
-        <ul v-if="records.data.length" class="divide-y rounded-lg border">
+        <ul v-if="records.data.length" class="cards">
             <li
                 v-for="row in records.data"
                 :key="row.id"

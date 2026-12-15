@@ -60,7 +60,7 @@ const filter = (event: Event) => {
             </select>
         </div>
 
-        <ul v-if="leads.data.length" class="divide-y rounded-lg border">
+        <ul v-if="leads.data.length" class="cards">
             <li v-for="lead in leads.data" :key="lead.id">
                 <Link
                     :href="show(lead.id)"

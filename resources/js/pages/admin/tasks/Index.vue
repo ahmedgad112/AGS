@@ -276,7 +276,7 @@ const leading = computed(() => (month.value.getDay() + 1) % 7);
         </div>
 
         <template v-else-if="view === 'list'">
-            <ul v-if="tasks.length" class="divide-y rounded-lg border">
+            <ul v-if="tasks.length" class="cards">
                 <li v-for="task in tasks" :key="task.id">
                     <Link
                         :href="show(task.id)"

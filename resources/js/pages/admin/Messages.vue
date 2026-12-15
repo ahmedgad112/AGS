@@ -42,7 +42,7 @@ const markRead = (id: number) =>
             {{ $t('inbox.title') }}
         </h1>
 
-        <ul v-if="messages.data.length" class="divide-y rounded-lg border">
+        <ul v-if="messages.data.length" class="cards">
             <li
                 v-for="item in messages.data"
                 :key="item.id"

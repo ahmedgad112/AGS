@@ -86,7 +86,7 @@ const { date, number } = useFormat();
 
         <section v-if="milestones.length" class="space-y-2">
             <h2 class="font-medium">{{ $t('projects.tabs.milestones') }}</h2>
-            <ul class="divide-y rounded-lg border">
+            <ul class="cards">
                 <li v-for="item in milestones" :key="item.id" class="p-4">
                     <div class="flex justify-between gap-3">
                         <span class="font-medium">{{ item.title }}</span>
@@ -110,7 +110,7 @@ const { date, number } = useFormat();
 
         <section v-if="updates.length" class="space-y-2">
             <h2 class="font-medium">{{ $t('portal.updates') }}</h2>
-            <ul class="divide-y rounded-lg border">
+            <ul class="cards">
                 <li v-for="update in updates" :key="update.id" class="p-4">
                     <p class="font-medium">{{ update.title }}</p>
                     <p class="text-sm whitespace-pre-line" dir="auto">
@@ -125,7 +125,7 @@ const { date, number } = useFormat();
 
         <section v-if="files.length" class="space-y-2">
             <h2 class="font-medium">{{ $t('projects.tabs.files') }}</h2>
-            <ul class="divide-y rounded-lg border">
+            <ul class="cards">
                 <li v-for="file in files" :key="file.id" class="p-3">
                     <a
                         :href="

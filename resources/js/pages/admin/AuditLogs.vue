@@ -123,7 +123,7 @@ const { dateTime } = useFormat();
             </template>
 
             <template v-if="logs">
-                <ul v-if="logs.data.length" class="divide-y rounded-lg border">
+                <ul v-if="logs.data.length" class="cards">
                     <li
                         v-for="entry in logs.data"
                         :key="entry.id"

@@ -1,16 +1,17 @@
 <script setup lang="ts">
-import { impersonate } from '@/routes/admin/users';
 import { Head, Link, router } from '@inertiajs/vue3';
-import { LogIn, Pencil, Plus } from '@lucide/vue';
+import { Mail, Pencil, Plus } from '@lucide/vue';
 import { useDebounceFn } from '@vueuse/core';
 import { ref } from 'vue';
 import DataPagination from '@/components/DataPagination.vue';
 import EmptyState from '@/components/EmptyState.vue';
 import { Badge } from '@/components/ui/badge';
+import LoginAsButton from '@/components/LoginAsButton.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useCan } from '@/composables/useCan';
 import { create, edit, index } from '@/routes/admin/users';
+import { create as emailUser } from '@/routes/admin/users/email';
 import type { Paginated } from '@/types';
 
 type Row = {
@@ -72,99 +73,67 @@ const applySearch = useDebounceFn(() => {
             @update:model-value="applySearch"
         />
 
-        <div class="overflow-x-auto rounded-lg border">
-            <table v-if="users.data.length" class="w-full text-sm">
-                <thead class="border-b bg-muted/50 text-muted-foreground">
-                    <tr class="text-start">
-                        <th class="p-3 text-start font-medium">
-                            {{ $t('users.name') }}
-                        </th>
-                        <th class="p-3 text-start font-medium">
-                            {{ $t('users.email') }}
-                        </th>
-                        <th class="p-3 text-start font-medium">
-                            {{ $t('users.roles') }}
-                        </th>
-                        <th class="p-3 text-start font-medium">
-                            {{ $t('common.status') }}
-                        </th>
-                        <th class="p-3">
-                            <span class="sr-only">{{
-                                $t('common.actions')
-                            }}</span>
-                        </th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr
-                        v-for="user in users.data"
-                        :key="user.id"
-                        class="border-b last:border-b-0"
-                    >
-                        <td class="p-3 font-medium">{{ user.name }}</td>
-                        <td class="p-3"><bdi>{{ user.email }}</bdi></td>
-                        <td class="p-3">
-                            <div class="flex flex-wrap gap-1">
-                                <Badge
-                                    v-for="role in user.roles"
-                                    :key="role"
-                                    variant="secondary"
-                                >
-                                    {{
-                                        $te(`roles.names.${role}`)
-                                            ? $t(`roles.names.${role}`)
-                                            : role
-                                    }}
-                                </Badge>
-                            </div>
-                        </td>
-                        <td class="p-3">
-                            <Badge
-                                :variant="
-                                    user.is_active ? 'default' : 'outline'
-                                "
-                            >
-                                {{
-                                    user.is_active
-                                        ? $t('common.active')
-                                        : $t('common.inactive')
-                                }}
-                            </Badge>
-                        </td>
-                        <td class="p-3 text-end">
-                            <Button
-                                v-if="user.can_impersonate"
-                                variant="ghost"
-                                size="icon"
-                                :aria-label="$t('impersonation.start')"
-                                :title="$t('impersonation.start')"
-                                @click="router.post(impersonate.url(user.id))"
-                            >
-                                <LogIn class="size-4" />
-                            </Button>
-                            <Button
-                                v-if="can('users.update') && user.can_edit"
-                                variant="ghost"
-                                size="icon"
-                                as-child
-                            >
-                                <Link
-                                    :href="edit(user.id)"
-                                    :aria-label="$t('common.edit')"
-                                >
-                                    <Pencil class="size-4" />
-                                </Link>
-                            </Button>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
-            <EmptyState
-                v-else
-                :title="$t('users.empty')"
-                :hint="$t('users.empty_hint')"
-            />
-        </div>
+        <ul v-if="users.data.length" class="cards">
+            <li v-for="user in users.data" :key="user.id">
+                <div class="space-y-3 p-4">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                            <p class="truncate font-semibold">
+                                {{ user.name }}
+                            </p>
+                            <p class="truncate text-sm text-muted-foreground">
+                                <bdi>{{ user.email }}</bdi>
+                            </p>
+                        </div>
+                        <Badge
+                            :variant="user.is_active ? 'default' : 'outline'"
+                        >
+                            {{
+                                user.is_active
+                                    ? $t('common.active')
+                                    : $t('common.inactive')
+                            }}
+                        </Badge>
+                    </div>
+                    <div class="flex flex-wrap gap-1">
+                        <Badge
+                            v-for="role in user.roles"
+                            :key="role"
+                            variant="secondary"
+                        >
+                            {{
+                                $te(`roles.names.${role}`)
+                                    ? $t(`roles.names.${role}`)
+                                    : role
+                            }}
+                        </Badge>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 border-t p-3">
+                    <LoginAsButton
+                        v-if="user.can_impersonate"
+                        :user-id="user.id"
+                    />
+                    <template v-if="can('users.update') && user.can_edit">
+                        <Button variant="outline" size="sm" as-child>
+                            <Link :href="emailUser(user.id)">
+                                <Mail class="size-4" />{{ $t('emails.button') }}
+                            </Link>
+                        </Button>
+                        <Button variant="ghost" size="sm" as-child>
+                            <Link :href="edit(user.id)">
+                                <Pencil class="size-4" />{{ $t('common.edit') }}
+                            </Link>
+                        </Button>
+                    </template>
+                </div>
+            </li>
+        </ul>
+        <EmptyState
+            v-else
+            :title="$t('users.empty')"
+            :hint="$t('users.empty_hint')"
+        />
 
         <DataPagination :page="users" />
     </div>

@@ -105,8 +105,18 @@ return [
         'updated' => 'Contract updated.',
         'not_allowed' => 'This is not possible in the contract’s current state.',
     ],
+    'emails' => [
+        'sent' => 'Email sent.',
+        'failed' => 'The email could not be sent. Nothing was changed.',
+        'no_password' => 'A password cannot be sent to your own account or to a disabled one.',
+    ],
     'invoices' => [
         'updated' => 'Payment updated.',
+        'published' => 'The client can now see the invoice.',
+        'unpublished' => 'The invoice is hidden from the client.',
+        'design_saved' => 'Design saved.',
+        'design_default' => 'Saved as the design for all invoices.',
+        'design_reset' => 'Back to the company design.',
         'issued' => 'Invoice issued.',
         'cancelled' => 'Invoice cancelled.',
         'paid' => 'Payment recorded.',

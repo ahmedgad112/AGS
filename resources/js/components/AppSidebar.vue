@@ -9,9 +9,11 @@ import {
     Globe,
     Handshake,
     Inbox,
+    MailOpen,
     LayoutGrid,
     ListTodo,
     Mail,
+    Send,
     PanelsTopLeft,
     Receipt,
     Wallet,
@@ -41,8 +43,10 @@ import { index as auditLogs } from '@/routes/admin/audit-logs';
 import { index as clients } from '@/routes/admin/clients';
 import { index as content } from '@/routes/admin/content';
 import { index as contracts } from '@/routes/admin/contracts';
+import { index as emails } from '@/routes/admin/emails';
 import { index as employees } from '@/routes/admin/employees';
 import { index as expenses } from '@/routes/admin/expenses';
+import { index as inbox } from '@/routes/admin/inbox';
 import { index as invoices } from '@/routes/admin/invoices';
 import { index as leads } from '@/routes/admin/leads';
 import { index as messages } from '@/routes/admin/messages';
@@ -153,6 +157,20 @@ const groups = computed<NavGroup[]>(() => {
                     section: '/admin/leads',
                     icon: Inbox,
                     permission: 'leads.view',
+                },
+                {
+                    title: 'nav.inbox',
+                    href: inbox(),
+                    section: '/admin/inbox',
+                    icon: MailOpen,
+                    permission: 'users.update',
+                },
+                {
+                    title: 'nav.emails',
+                    href: emails(),
+                    section: '/admin/emails',
+                    icon: Send,
+                    permission: 'users.update',
                 },
                 {
                     title: 'nav.messages',

@@ -8,6 +8,7 @@ import { computed, ref } from 'vue';
 import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import InputError from '@/components/InputError.vue';
 import { Badge } from '@/components/ui/badge';
+import ViewAsClientButton from '@/components/ViewAsClientButton.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useCan } from '@/composables/useCan';
@@ -32,6 +33,7 @@ const props = defineProps<{
         id: number;
         archived: boolean;
         has_account: boolean;
+        can_login_as: boolean;
         account_active: boolean | null;
     };
     documents: { id: number; name: string }[];
@@ -160,6 +162,10 @@ const bringBack = () => router.put(restore.url(props.client.id));
 
             <div class="flex flex-wrap gap-2">
                 <template v-if="!client.archived">
+                    <ViewAsClientButton
+                        v-if="client.can_login_as"
+                        :client-id="client.id"
+                    />
                     <Button
                         v-if="
                             can('clients.invite') &&

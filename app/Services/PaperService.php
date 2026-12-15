@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Content\ContractBody;
+use App\Content\InvoiceDesign;
 use App\Enums\ContractParty;
 use App\Models\Client;
 use App\Models\Contract;
@@ -71,6 +72,7 @@ class PaperService
             'currency' => $invoice->currency,
             'due_on' => $invoice->due_on?->toDateString(),
             'status' => $invoice->status(),
+            'published' => $invoice->published_at !== null,
         ];
     }
 
@@ -98,7 +100,52 @@ class PaperService
                     'method' => $payment->method->value,
                 ]),
             'issuer' => $this->issuer(),
+            'design' => $this->design($invoice),
+            'values' => $this->invoiceValues($invoice),
         ];
+    }
+
+    /**
+     * The invoice's own layout, else the company's, else the built-in one.
+     *
+     * @return array{elements: list<array<string, mixed>>}
+     */
+    public function design(Invoice $invoice): array
+    {
+        return $invoice->design ?? $this->settings->get('invoice_design') ?? InvoiceDesign::default();
+    }
+
+    /**
+     * What the brace names on the paper stand for.
+     *
+     * @return array<string, string>
+     */
+    public function invoiceValues(Invoice $invoice): array
+    {
+        $client = $invoice->project?->client;
+        $issuer = $this->issuer();
+        $money = fn (string $amount): string => number_format((float) $amount, 2).' '.$invoice->currency;
+        $status = ['unpaid' => 'غير مدفوعة', 'partial' => 'مدفوعة جزئيًا', 'paid' => 'مدفوعة', 'overdue' => 'متأخرة', 'cancelled' => 'ملغاة'];
+
+        return array_map(fn (mixed $value): string => (string) $value, [
+            'code' => $invoice->code,
+            'project' => $invoice->project?->getAttribute('name'),
+            'client' => $client?->name,
+            'client_company' => $client?->company,
+            'client_phone' => $client?->getAttribute('phone'),
+            'client_email' => $client?->email,
+            'amount' => $money($invoice->amount),
+            'paid' => $money($invoice->paid_total),
+            'remaining' => $money($invoice->remaining()),
+            'issued_on' => $invoice->issued_on->toDateString(),
+            'due_on' => $invoice->due_on?->toDateString(),
+            'notes' => $invoice->notes,
+            'status' => $status[$invoice->status()] ?? '',
+            'company' => $issuer['name']['ar'] ?? $issuer['name']['en'] ?? config('app.name'),
+            'company_phone' => $issuer['phone'],
+            'company_email' => $issuer['email'],
+            'company_address' => $issuer['address']['ar'] ?? $issuer['address']['en'],
+        ]);
     }
 
     /** @return array<string, mixed> */

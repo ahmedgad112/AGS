@@ -60,7 +60,7 @@ const remove = () => {
             </Button>
         </div>
 
-        <ul class="divide-y rounded-lg border">
+        <ul class="cards">
             <li
                 v-for="role in roles"
                 :key="role.id"

@@ -18,6 +18,7 @@ defineProps<{
     client: Recipient;
     issuer: Issuer;
     back?: string;
+    readonly?: boolean;
 }>();
 </script>
 
@@ -25,6 +26,7 @@ defineProps<{
     <Head :title="contract.code" />
 
     <PrintSheet
+        :readonly="readonly"
         :issuer="issuer"
         :client="client"
         heading="contracts.print_heading"

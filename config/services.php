@@ -35,4 +35,7 @@ return [
         ],
     ],
 
+    // Where incoming mail is read: the hosting's webmail.
+    'webmail_url' => env('WEBMAIL_URL', 'https://agsync.dev/webmail'),
+
 ];

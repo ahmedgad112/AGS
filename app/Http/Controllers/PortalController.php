@@ -102,21 +102,21 @@ class PortalController extends Controller
     {
         $invoice = $this->invoices($this->client($request))->findOrFail($invoice);
 
-        return Inertia::render('admin/invoices/Print', [...$this->paper->invoice($invoice), 'back' => route('dashboard')]);
+        return Inertia::render('admin/invoices/Print', [...$this->paper->invoice($invoice), 'back' => route('dashboard'), 'readonly' => true]);
     }
 
     public function quotation(Request $request, int $quotation): Response
     {
         $quotation = $this->quotations($this->client($request))->findOrFail($quotation);
 
-        return Inertia::render('admin/quotations/Print', [...$this->paper->quotation($quotation), 'back' => route('dashboard')]);
+        return Inertia::render('admin/quotations/Print', [...$this->paper->quotation($quotation), 'back' => route('dashboard'), 'readonly' => true]);
     }
 
     public function contract(Request $request, int $contract): Response
     {
         $contract = $this->contracts($this->client($request))->findOrFail($contract);
 
-        return Inertia::render('admin/contracts/Print', [...$this->paper->contract($contract), 'back' => route('dashboard')]);
+        return Inertia::render('admin/contracts/Print', [...$this->paper->contract($contract), 'back' => route('dashboard'), 'readonly' => true]);
     }
 
     public function contractFile(Request $request, int $contract, int $attachment): StreamedResponse
@@ -130,6 +130,12 @@ class PortalController extends Controller
     private function clientOf(Request $request): ?Client
     {
         $user = $request->user();
+
+        $preview = $request->session()->get(ClientPreviewController::KEY);
+
+        if ($preview !== null && $user->isSuperAdmin()) {
+            return Client::where('id', $preview)->first();
+        }
 
         return $user->isStaff() ? null : Client::where('user_id', $user->id)->first();
     }
@@ -152,7 +158,7 @@ class PortalController extends Controller
     private function invoices(Client $client): Builder
     {
         // Money is still owed on an archived project, so its invoices stay.
-        return Invoice::whereNull('cancelled_at')->whereHas('project', fn (Builder $query) => $query->withTrashed()->where('client_id', $client->id));
+        return Invoice::whereNull('cancelled_at')->whereNotNull('published_at')->whereHas('project', fn (Builder $query) => $query->withTrashed()->where('client_id', $client->id));
     }
 
     /** @return Builder<Quotation> */

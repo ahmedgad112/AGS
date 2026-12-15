@@ -122,7 +122,7 @@ const saveDepartment = () => {
             </select>
         </div>
 
-        <ul v-if="employees.data.length" class="divide-y rounded-lg border">
+        <ul v-if="employees.data.length" class="cards">
             <li v-for="employee in employees.data" :key="employee.id">
                 <Link
                     :href="show(employee.id)"

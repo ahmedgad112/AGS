@@ -131,7 +131,7 @@ const editing = ref<Row | null>(null);
             </select>
         </div>
 
-        <ul v-if="expenses.data.length" class="divide-y rounded-lg border">
+        <ul v-if="expenses.data.length" class="cards">
             <li
                 v-for="expense in expenses.data"
                 :key="expense.id"

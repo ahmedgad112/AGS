@@ -5,6 +5,7 @@ import { useDebounceFn } from '@vueuse/core';
 import { computed, reactive } from 'vue';
 import DataPagination from '@/components/DataPagination.vue';
 import EmptyState from '@/components/EmptyState.vue';
+import ViewAsClientButton from '@/components/ViewAsClientButton.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -36,6 +37,7 @@ const props = defineProps<{
         source: string;
         archived: boolean;
     };
+    can_login_as: boolean;
     options: { types: string[]; statuses: string[]; sources: string[] };
 }>();
 
@@ -136,7 +138,7 @@ const selects = [
             </label>
         </div>
 
-        <ul v-if="clients.data.length" class="divide-y rounded-lg border">
+        <ul v-if="clients.data.length" class="cards">
             <li v-for="client in clients.data" :key="client.id">
                 <Link
                     :href="show(client.id)"
@@ -171,6 +173,9 @@ const selects = [
                         </Badge>
                     </span>
                 </Link>
+                <div v-if="can_login_as" class="border-t p-3">
+                    <ViewAsClientButton :client-id="client.id" />
+                </div>
             </li>
         </ul>
         <EmptyState v-else :title="$t('clients.empty')" />

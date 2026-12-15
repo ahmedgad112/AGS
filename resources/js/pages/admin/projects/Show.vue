@@ -480,7 +480,7 @@ const publish = () => router.post(portfolio.url(props.project.id));
         </div>
 
         <template v-else-if="tab === 'milestones'">
-            <ul v-if="milestones.length" class="divide-y rounded-lg border">
+            <ul v-if="milestones.length" class="cards">
                 <li
                     v-for="item in milestones"
                     :key="item.id"
@@ -599,7 +599,7 @@ const publish = () => router.post(portfolio.url(props.project.id));
                     <Plus class="size-4" />{{ $t('tasks.new') }}
                 </Link>
             </Button>
-            <ul v-if="tasks.length" class="divide-y rounded-lg border">
+            <ul v-if="tasks.length" class="cards">
                 <li v-for="task in tasks" :key="task.id">
                     <Link
                         :href="showTask(task.id)"
@@ -625,7 +625,7 @@ const publish = () => router.post(portfolio.url(props.project.id));
             </p>
         </template>
 
-        <ul v-else-if="tab === 'team'" class="divide-y rounded-lg border">
+        <ul v-else-if="tab === 'team'" class="cards">
             <li v-if="project.manager" class="p-4">
                 <span class="font-medium">{{ project.manager }}</span>
                 <Badge variant="outline" class="ms-2">

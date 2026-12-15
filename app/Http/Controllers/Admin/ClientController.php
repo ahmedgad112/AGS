@@ -52,6 +52,7 @@ class ClientController extends Controller
                     'type' => $client->type->value,
                     'status' => $client->status->value,
                 ]),
+            'can_login_as' => $request->user()->isSuperAdmin(),
         ]);
     }
 
@@ -117,6 +118,7 @@ class ClientController extends Controller
                 'archived' => $client->trashed(),
                 'has_account' => $client->user !== null,
                 'account_active' => $client->user?->is_active,
+                'can_login_as' => $request->user()->isSuperAdmin(),
             ],
             'documents' => $client->attachments->map(fn (Attachment $file): array => ['id' => $file->id, 'name' => $file->original_name])->all(),
             'communications' => $client->communications()->with('user:id,name')->latest('occurred_at')->limit(50)->get()

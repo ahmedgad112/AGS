@@ -22,6 +22,8 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $due_on
  * @property string|null $notes
  * @property Carbon|null $cancelled_at
+ * @property Carbon|null $published_at
+ * @property array{elements: list<array<string, mixed>>}|null $design
  * @property string|null $cancel_reason
  */
 class Invoice extends Model
@@ -110,6 +112,8 @@ class Invoice extends Model
             'issued_on' => 'date',
             'due_on' => 'date',
             'cancelled_at' => 'datetime',
+            'published_at' => 'datetime',
+            'design' => 'array',
         ];
     }
 }

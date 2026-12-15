@@ -147,7 +147,7 @@ const save = () => {
             </div>
         </form>
 
-        <ul v-if="partners.length" class="divide-y rounded-lg border">
+        <ul v-if="partners.length" class="cards">
             <li
                 v-for="partner in partners"
                 :key="partner.id"

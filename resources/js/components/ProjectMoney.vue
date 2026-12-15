@@ -56,7 +56,7 @@ const amount = (value: string, currency = props.currency) =>
                 </Link>
             </Button>
         </div>
-        <ul v-if="money.invoices.length" class="divide-y rounded-lg border">
+        <ul v-if="money.invoices.length" class="cards">
             <li v-for="invoice in money.invoices" :key="invoice.id">
                 <Link
                     :href="show(invoice.id)"

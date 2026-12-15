@@ -2,15 +2,18 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Content\InvoiceDesign;
 use App\Enums\PaymentMethod;
 use App\Enums\Permission;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\InvoiceDesignRequest;
 use App\Http\Requests\Admin\MoneyRequest;
 use App\Models\Invoice;
 use App\Models\InvoicePayment;
 use App\Models\Project;
 use App\Services\FinanceService;
 use App\Services\PaperService;
+use App\Services\SettingsService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -108,6 +111,54 @@ class InvoiceController extends Controller
     public function paper(Invoice $invoice): Response
     {
         return Inertia::render('admin/invoices/Print', $this->paper->invoice($invoice));
+    }
+
+    /** Show the invoice to its client, or take it back. */
+    public function publish(Request $request, Invoice $invoice): RedirectResponse
+    {
+        $publish = $request->boolean('publish');
+        abort_if($publish && $invoice->cancelled_at !== null, 404);
+        $invoice->update([
+            'published_at' => $publish ? ($invoice->published_at ?? now()) : null,
+            // What goes to the client stays as it was, even if the company's layout changes later.
+            ...($publish && $invoice->design === null ? ['design' => $this->paper->design($invoice)] : []),
+        ]);
+        $this->toast($publish ? 'published' : 'unpublished');
+
+        return back();
+    }
+
+    /** The editor for this invoice's paper. */
+    public function design(Invoice $invoice): Response
+    {
+        return Inertia::render('admin/invoices/Design', [
+            ...$this->paper->invoice($invoice),
+            'fonts' => InvoiceDesign::FONTS,
+            'names' => InvoiceDesign::VALUES,
+        ]);
+    }
+
+    public function saveDesign(InvoiceDesignRequest $request, Invoice $invoice, SettingsService $settings): RedirectResponse
+    {
+        $design = $request->design();
+        $invoice->update(['design' => $design]);
+
+        if ($request->boolean('as_default')) {
+            $settings->set(['invoice_design' => $design]);
+        }
+
+        $this->toast($request->boolean('as_default') ? 'design_default' : 'design_saved');
+
+        return back();
+    }
+
+    /** Back to the company's layout. */
+    public function resetDesign(Invoice $invoice): RedirectResponse
+    {
+        $invoice->update(['design' => null]);
+        $this->toast('design_reset');
+
+        return back();
     }
 
     public function cancel(Request $request, Invoice $invoice): RedirectResponse

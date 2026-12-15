@@ -26,6 +26,7 @@ defineProps<{
     client: Recipient;
     issuer: Issuer;
     back?: string;
+    readonly?: boolean;
 }>();
 </script>
 
@@ -33,6 +34,7 @@ defineProps<{
     <Head :title="quotation.code" />
 
     <PrintSheet
+        :readonly="readonly"
         :issuer="issuer"
         :client="client"
         heading="quotations.print_heading"

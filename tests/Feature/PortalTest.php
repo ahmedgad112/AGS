@@ -35,7 +35,7 @@ function portalClient(string $name): Client
     $project->milestones()->create(['title' => 'Secret step', 'weight' => 1, 'client_visible' => false]);
     $project->updates()->create(['title' => 'Secret update', 'body' => 'x', 'client_visible' => false]);
     $project->attachments()->create(['path' => "hidden-{$name}", 'original_name' => 'secret.pdf', 'mime_type' => 'application/pdf', 'size' => 1]);
-    Invoice::create(['code' => "INV-{$name}", 'project_id' => $project->id, 'amount' => '500', 'currency' => 'EGP', 'issued_on' => '2026-12-01']);
+    Invoice::create(['code' => "INV-{$name}", 'project_id' => $project->id, 'amount' => '500', 'currency' => 'EGP', 'issued_on' => '2026-12-01', 'published_at' => now()]);
 
     foreach (['draft', 'sent'] as $status) {
         Quotation::create(['code' => "QUO-{$name}-{$status}", 'client_id' => $client->id, 'title' => "Offer {$status}", 'currency' => 'EGP', 'status' => $status]);
@@ -72,7 +72,9 @@ test('a project page shows no costs, partner, internal notes or hidden items', f
 test('a client opens and downloads their own papers', function () {
     $contract = Contract::where('code', 'CON-Mine-sent')->sole();
 
-    $this->get(route('portal.invoices.print', Invoice::where('code', 'INV-Mine')->sole()))->assertOk();
+    // Papers are for reading: no printing or layout controls for a client.
+    $this->get(route('portal.invoices.print', Invoice::where('code', 'INV-Mine')->sole()))->assertOk()
+        ->assertInertia(fn ($page) => $page->where('readonly', true));
     $this->get(route('portal.quotations.print', Quotation::where('code', 'QUO-Mine-sent')->sole()))->assertOk();
     $this->get(route('portal.contracts.print', $contract))->assertOk();
     $this->get(route('portal.contracts.files', [$contract, $contract->attachments()->sole()]))->assertDownload('signed.pdf');
@@ -107,4 +109,17 @@ test('staff and accounts without a client record have no portal', function () {
     $this->actingAs($admin)->get(route('portal.invoices.print', $invoice))->assertForbidden();
     $this->actingAs($orphan)->get(route('portal.invoices.print', $invoice))->assertForbidden();
     $this->get(route('dashboard'))->assertOk()->assertInertia(fn ($page) => $page->component('Dashboard'));
+});
+
+test('a client sees an invoice only while it is published', function () {
+    $invoice = Invoice::where('code', 'INV-Mine')->sole();
+    $accountant = User::factory()->create()->assignRole(RoleName::Accountant->value);
+
+    $this->actingAs($accountant)->put(route('admin.invoices.publish', $invoice), ['publish' => false])->assertSessionHasNoErrors();
+    $this->actingAs($this->mine->user)->get(route('portal.invoices.print', $invoice))->assertNotFound();
+    $this->get(route('dashboard'))->assertInertia(fn ($page) => $page->has('invoices', 0));
+
+    $this->actingAs($accountant)->put(route('admin.invoices.publish', $invoice), ['publish' => true])->assertSessionHasNoErrors();
+    $this->actingAs($this->mine->user)->get(route('portal.invoices.print', $invoice))->assertOk();
+    $this->put(route('admin.invoices.publish', $invoice), ['publish' => false])->assertForbidden();
 });

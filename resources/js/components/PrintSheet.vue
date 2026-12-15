@@ -30,6 +30,7 @@ const props = defineProps<{
     back: string;
     stamp?: string | null;
     defaultLanguage?: Locale;
+    readonly?: boolean;
 }>();
 
 const { t, locale } = useI18n();
@@ -66,7 +67,7 @@ const print = () => window.print();
                     <option value="en">English</option>
                 </select>
             </label>
-            <Button class="bg-black text-white" @click="print">
+            <Button v-if="!readonly" class="bg-black text-white" @click="print">
                 {{ $t('invoices.print.button') }}
             </Button>
             <Link :href="back" class="underline">
@@ -78,6 +79,7 @@ const print = () => window.print();
             :dir="language === 'ar' ? 'rtl' : 'ltr'"
             :lang="language"
             class="sheet relative mx-auto max-w-[210mm] space-y-8 bg-white p-10 text-black shadow-lg print:shadow-none"
+            :class="readonly && 'print:hidden'"
         >
             <p
                 v-if="stamp"

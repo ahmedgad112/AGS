@@ -85,7 +85,7 @@ const applySoon = useDebounceFn(apply, 300);
             </select>
         </div>
 
-        <ul v-if="quotations.data.length" class="divide-y rounded-lg border">
+        <ul v-if="quotations.data.length" class="cards">
             <li v-for="quotation in quotations.data" :key="quotation.id">
                 <Link
                     :href="show(quotation.id)"

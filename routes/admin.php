@@ -7,8 +7,10 @@ use App\Http\Controllers\Admin\ContentController;
 use App\Http\Controllers\Admin\ContractController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DepartmentController;
+use App\Http\Controllers\Admin\EmailController;
 use App\Http\Controllers\Admin\EmployeeController;
 use App\Http\Controllers\Admin\ExpenseController;
+use App\Http\Controllers\Admin\InboxController;
 use App\Http\Controllers\Admin\InvoiceController;
 use App\Http\Controllers\Admin\LeadController;
 use App\Http\Controllers\Admin\MessageController;
@@ -21,6 +23,8 @@ use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\TaskController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Admin\UserEmailController;
+use App\Http\Controllers\ClientPreviewController;
 use App\Http\Controllers\ImpersonationController;
 use App\Http\Middleware\LogActivity;
 use Illuminate\Support\Facades\Route;
@@ -37,6 +41,22 @@ Route::middleware(['auth', 'verified', LogActivity::class, 'can:'.Permission::Ad
             ->middlewareFor('index', 'can:'.Permission::UsersView->value)
             ->middlewareFor(['create', 'store'], 'can:'.Permission::UsersCreate->value)
             ->middlewareFor(['edit', 'update'], 'can:'.Permission::UsersUpdate->value);
+
+        Route::controller(UserEmailController::class)->middleware('can:'.Permission::UsersUpdate->value)
+            ->prefix('users/{user}/email')->name('users.email.')->group(function () {
+                Route::get('/', 'create')->name('create');
+                Route::post('/', 'store')->middleware('throttle:20,1')->name('store');
+            });
+
+        Route::controller(InboxController::class)->middleware('can:'.Permission::UsersUpdate->value)
+            ->prefix('inbox')->name('inbox.')->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::get('{uid}', 'show')->whereNumber('uid')->name('show');
+                Route::get('{uid}/attachments/{position}', 'attachment')->whereNumber(['uid', 'position'])->name('attachment');
+                Route::post('{uid}/reply', 'reply')->whereNumber('uid')->middleware('throttle:20,1')->name('reply');
+            });
+
+        Route::get('emails', EmailController::class)->middleware('can:'.Permission::UsersUpdate->value)->name('emails.index');
 
         Route::resource('roles', RoleController::class)
             ->except('show')
@@ -68,6 +88,9 @@ Route::middleware(['auth', 'verified', LogActivity::class, 'can:'.Permission::Ad
             Route::delete('leads/{lead}', [LeadController::class, 'destroy'])->name('leads.destroy');
             Route::delete('messages/{message}', [MessageController::class, 'destroy'])->name('messages.destroy');
         });
+
+        Route::post('clients/{client}/portal', [ClientPreviewController::class, 'start'])
+            ->middleware('can:'.Permission::ClientsView->value)->name('clients.preview');
 
         Route::controller(ClientController::class)->prefix('clients')->name('clients.')->group(function () {
             $can = fn (Permission $permission): string => 'can:'.$permission->value;
@@ -120,6 +143,10 @@ Route::middleware(['auth', 'verified', LogActivity::class, 'can:'.Permission::Ad
                     Route::get('create', 'create')->name('create');
                     Route::post('/', 'store')->name('store');
                     Route::put('{invoice}/cancel', 'cancel')->name('cancel');
+                    Route::put('{invoice}/publish', 'publish')->name('publish');
+                    Route::get('{invoice}/design', 'design')->name('design.edit');
+                    Route::put('{invoice}/design', 'saveDesign')->name('design.update');
+                    Route::delete('{invoice}/design', 'resetDesign')->name('design.reset');
                     Route::post('{invoice}/payments', 'pay')->name('payments.store');
                     Route::put('{invoice}/payments/{payment}/void', 'void')->name('payments.void');
                     Route::put('{invoice}/payments/{payment}', 'updatePayment')->name('payments.update');

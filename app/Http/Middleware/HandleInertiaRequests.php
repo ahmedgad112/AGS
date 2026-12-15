@@ -3,6 +3,8 @@
 namespace App\Http\Middleware;
 
 use App\Enums\Permission;
+use App\Http\Controllers\ClientPreviewController;
+use App\Models\Client;
 use App\Services\SettingsService;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -50,6 +52,9 @@ class HandleInertiaRequests extends Middleware
                     : [],
             ],
             'impersonating' => fn (): ?string => $request->hasSession() && $request->session()->has('impersonator_id') ? $request->user()?->name : null,
+            'previewing' => fn (): ?string => $request->hasSession() && $request->session()->has(ClientPreviewController::KEY) && $request->user()?->isSuperAdmin()
+                ? Client::withTrashed()->where('id', $request->session()->get(ClientPreviewController::KEY))->first()?->name
+                : null,
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
     }

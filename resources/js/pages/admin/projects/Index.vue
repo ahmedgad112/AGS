@@ -135,7 +135,7 @@ const applySoon = useDebounceFn(apply, 300);
             </label>
         </div>
 
-        <ul v-if="projects.data.length" class="divide-y rounded-lg border">
+        <ul v-if="projects.data.length" class="cards">
             <li v-for="project in projects.data" :key="project.id">
                 <div
                     v-if="filters.archived"

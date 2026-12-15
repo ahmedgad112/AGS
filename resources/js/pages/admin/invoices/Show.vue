@@ -1,14 +1,16 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3';
+import { Head, Link, router } from '@inertiajs/vue3';
 import { Printer } from '@lucide/vue';
 import InvoiceStatusBadge from '@/components/InvoiceStatusBadge.vue';
 import MoneyForm from '@/components/MoneyForm.vue';
 import EditPaymentButton from '@/components/EditPaymentButton.vue';
 import ReasonButton from '@/components/ReasonButton.vue';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useCan } from '@/composables/useCan';
 import { useFormat } from '@/composables/useFormat';
-import { cancel, index, print } from '@/routes/admin/invoices';
+import { cancel, index, print, publish } from '@/routes/admin/invoices';
+import { edit } from '@/routes/admin/invoices/design';
 import { store, update, voidMethod } from '@/routes/admin/invoices/payments';
 import { show as showProject } from '@/routes/admin/projects';
 
@@ -26,6 +28,7 @@ const props = defineProps<{
         issued_on: string;
         due_on: string | null;
         status: string;
+        published: boolean;
         notes: string | null;
         cancel_reason: string | null;
     };
@@ -45,6 +48,12 @@ defineOptions({
 });
 
 const can = useCan();
+const togglePublished = () =>
+    router.put(
+        publish.url(props.invoice.id),
+        { publish: !props.invoice.published },
+        { preserveScroll: true },
+    );
 const { date, number } = useFormat();
 const money = (value: string) =>
     `${number(Number(value))} ${props.invoice.currency}`;
@@ -73,7 +82,42 @@ const money = (value: string) =>
                 </p>
             </div>
             <div class="flex items-center gap-2">
+                <Badge :variant="invoice.published ? 'default' : 'outline'">
+                    {{
+                        $t(
+                            invoice.published
+                                ? 'invoices.published'
+                                : 'invoices.unpublished',
+                        )
+                    }}
+                </Badge>
+                <Button
+                    v-if="
+                        can('invoices.manage') && invoice.status !== 'cancelled'
+                    "
+                    size="sm"
+                    :variant="invoice.published ? 'outline' : 'default'"
+                    @click="togglePublished"
+                >
+                    {{
+                        $t(
+                            invoice.published
+                                ? 'invoices.unpublish'
+                                : 'invoices.publish',
+                        )
+                    }}
+                </Button>
                 <InvoiceStatusBadge :status="invoice.status" />
+                <Button
+                    v-if="can('invoices.manage')"
+                    variant="outline"
+                    size="sm"
+                    as-child
+                >
+                    <Link :href="edit(invoice.id)">
+                        {{ $t('designer.title') }}
+                    </Link>
+                </Button>
                 <Button variant="outline" size="sm" as-child>
                     <Link :href="print(invoice.id)">
                         <Printer class="size-4" />{{
@@ -138,7 +182,7 @@ const money = (value: string) =>
 
         <section class="space-y-2">
             <h2 class="font-medium">{{ $t('invoices.payments') }}</h2>
-            <ul v-if="payments.length" class="divide-y rounded-lg border">
+            <ul v-if="payments.length" class="cards">
                 <li
                     v-for="payment in payments"
                     :key="payment.id"

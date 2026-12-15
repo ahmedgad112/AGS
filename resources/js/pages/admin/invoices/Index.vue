@@ -6,6 +6,7 @@ import { reactive } from 'vue';
 import DataPagination from '@/components/DataPagination.vue';
 import EmptyState from '@/components/EmptyState.vue';
 import InvoiceStatusBadge from '@/components/InvoiceStatusBadge.vue';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useCan } from '@/composables/useCan';
@@ -25,6 +26,7 @@ type Row = {
     currency: string;
     due_on: string | null;
     status: string;
+    published: boolean;
 };
 
 const props = defineProps<{
@@ -142,7 +144,7 @@ const cards = [
             </select>
         </div>
 
-        <ul v-if="invoices.data.length" class="divide-y rounded-lg border">
+        <ul v-if="invoices.data.length" class="cards">
             <li v-for="invoice in invoices.data" :key="invoice.id">
                 <Link
                     :href="show(invoice.id)"
@@ -170,6 +172,9 @@ const cards = [
                             {{ $t('invoices.paid') }}:
                             {{ money(invoice.paid, invoice.currency) }}
                         </span>
+                        <Badge v-if="invoice.published" variant="secondary">
+                            {{ $t('invoices.published') }}
+                        </Badge>
                         <InvoiceStatusBadge :status="invoice.status" />
                     </span>
                 </Link>
@@ -180,7 +185,7 @@ const cards = [
 
         <section v-if="shares.length" class="space-y-2">
             <h2 class="font-medium">{{ $t('invoices.shares_due') }}</h2>
-            <ul class="divide-y rounded-lg border">
+            <ul class="cards">
                 <li v-for="share in shares" :key="share.project_id">
                     <Link
                         :href="showProject(share.project_id)"

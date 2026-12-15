@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ClientPreviewController;
 use App\Http\Controllers\ImpersonationController;
 use App\Http\Controllers\PortalController;
 use App\Http\Controllers\PreferenceController;
@@ -12,9 +13,11 @@ require __DIR__.'/site.php';
 Route::patch('preferences', PreferenceController::class)->name('preferences.update');
 
 Route::middleware(['auth', 'verified', LogActivity::class])->group(function () {
-    Route::get('dashboard', fn (Request $request) => $request->user()->isStaff()
+    Route::get('dashboard', fn (Request $request) => $request->user()->isStaff() && ! $request->session()->has(ClientPreviewController::KEY)
         ? redirect()->route('admin.dashboard')
         : app()->call([app(PortalController::class), 'home']))->name('dashboard');
+
+    Route::post('portal/leave', [ClientPreviewController::class, 'stop'])->name('portal.leave');
 
     Route::controller(PortalController::class)->prefix('portal')->name('portal.')->group(function () {
         Route::get('projects/{project}', 'project')->whereNumber('project')->name('projects.show');
